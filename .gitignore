@@ -7,3 +7,5 @@ __pycache__/
 *.log
 *.out
 .DS_Store
+/data/sirene.parquet
+/data/agora_repertoire_opendata.json
