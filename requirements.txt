@@ -1,3 +1,6 @@
 rdflib>=7.0
 owlrl>=7.0
 owlready2>=0.46
+ijson>=3.2
+pandas>=2.0
+pyarrow>=14.0

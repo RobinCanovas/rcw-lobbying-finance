@@ -23,7 +23,7 @@ digraph G {
   Action -> Cat [label="viseCategorieResponsable   (Q1)"];
 
   // Q2 : propriété transitive
-  Org -> Org [label="estAffiliéÀ\n(transitive, Q2)", color="#c05621", fontcolor="#c05621", penwidth=2];
+  Org -> Org [label="estAffiliéÀ (déclarée)\n⊑ estRattacheA (transitive, Q2)", color="#c05621", fontcolor="#c05621", penwidth=2];
 
   // Q5 : sous-propriétés
   Action -> Cat [style=dashed, color="#6b46c1", fontcolor="#6b46c1", penwidth=2, constraint=false,

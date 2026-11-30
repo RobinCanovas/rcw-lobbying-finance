@@ -3,17 +3,23 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 # Q1 (type a) : quels ministères, quelles catégories de responsables publics et
 # quels types de décisions une banque donnée a-t-elle visés ?
-# Données HATVP seules, aucune inférence nécessaire.
-# Pour une autre banque, changer le SIREN dans VALUES (662042449 = BNP Paribas).
+# Données HATVP seules, aucune inférence nécessaire : le chemin
+# rdfs:subPropertyOf* lit la hiérarchie des propriétés dans l'ontologie, ce qui
+# donne les mêmes lignes avec ou sans raisonneur (viseGouvernement, viseParlementaire
+# et viseCollectivité sont des sous-propriétés de viseCategorieResponsable).
+# Pour une autre banque, changer le SIREN dans le FILTER (662042449 = BNP Paribas).
+# STR(?siren) évite de dépendre de la forme du littéral ("..." ou "..."^^xsd:string).
 SELECT ?axe ?valeur (COUNT(DISTINCT ?action) AS ?nbActions)
 WHERE {
-  VALUES ?siren { "662042449" }
   ?org ex:siren ?siren ;
        ex:aDeclare/ex:comporteAction ?action .
+  FILTER(STR(?siren) = "662042449")
   { ?action ex:viseMinistere/rdfs:label ?valeur .
     BIND("Ministère" AS ?axe) }
   UNION
-  { ?action ex:viseCategorieResponsable/rdfs:label ?valeur .
+  { ?action ?lien ?categorie .
+    ?lien rdfs:subPropertyOf* ex:viseCategorieResponsable .
+    ?categorie rdfs:label ?valeur .
     BIND("Catégorie de responsable" AS ?axe) }
   UNION
   { ?action ex:concerneTypeDecision/rdfs:label ?valeur .

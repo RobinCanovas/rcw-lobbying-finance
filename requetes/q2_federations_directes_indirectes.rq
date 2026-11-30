@@ -3,19 +3,26 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 # Q2 (type b) : par quelles fédérations, directes ou indirectes, une banque
 # donnée est-elle représentée ?
-# Inférence : ex:estAffiliéÀ est transitive. Avec le ruleset OWL2-RL, banque ->
-# fédération -> confédération donne aussi banque -> confédération.
-# Comparaison : ajouter  FROM <http://www.ontotext.com/explicit>  avant WHERE
-# pour ne voir que les affiliations déclarées (directes) : la réponse est
-# alors incomplète.
-# Le FILTER écarte les auto-affiliations créées par les cycles déclarés
-# dans le répertoire (A affiliée à B et B affiliée à A).
-SELECT DISTINCT ?federation ?libelle
+# Inférence en deux temps (ontologie) :
+#   1. ex:estAffiliéÀ (affiliation déclarée à la HATVP) est une sous-propriété
+#      de ex:estRattacheA : chaque affiliation déclarée devient un rattachement ;
+#   2. ex:estRattacheA est transitive : banque -> fédération -> confédération
+#      donne aussi banque -> confédération.
+# Sans inférence, ex:estRattacheA n'existe pas et la requête ne renvoie rien.
+# Pour ne voir que les affiliations déclarées (directes), ajouter
+#   FROM <http://www.ontotext.com/explicit>   avant WHERE, et remplacer
+#   ex:estRattacheA par ex:estAffiliéÀ : la liste est alors incomplète.
+# Le FILTER écarte les auto-rattachements créés par les cycles déclarés dans
+# le répertoire (A affiliée à B et B affiliée à A).
+# Pour une autre banque, changer le SIREN (662042449 = BNP Paribas).
+# STR(?siren) évite de dépendre de la forme du littéral ("..." ou "..."^^xsd:string).
+SELECT DISTINCT ?federation ?libelle ?lien
 WHERE {
-  VALUES ?siren { "662042449" }
   ?banque ex:siren ?siren ;
-          ex:estAffiliéÀ ?federation .
-  ?federation rdfs:label ?libelle .
+          ex:estRattacheA ?federation .
+  FILTER(STR(?siren) = "662042449")
   FILTER(?federation != ?banque)
+  ?federation rdfs:label ?libelle .
+  BIND(IF(EXISTS { ?banque ex:estAffiliéÀ ?federation }, "directe", "indirecte") AS ?lien)
 }
-ORDER BY ?libelle
+ORDER BY ?lien ?libelle

@@ -22,15 +22,18 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 | Jalon 3 : Wikidata, requête (c) | à venir |
 | Application web | à venir |
 
-Jalon 2 : ontologie (`ontologie.ttl`), conversion HATVP faite, requêtes Q1, Q2, Q3 et Q5 écrites et testées sur des instances de test. Reste : conversion Sirene et NAF, import dans GraphDB, vérification des inférences sur le graphe complet.
+Jalon 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés à 3 niveaux, rattachement transitif), graphe initial HATVP + Sirene (`graphe-initial.ttl`, environ 27 000 triplets : 432 organisations financières, 1 655 activités 2024-2025, 385 organisations typées par leur code NAF), requêtes écrites et vérifiées avec un raisonneur OWL-RL (voir `tests/`). Reste : import dans GraphDB (ruleset OWL2-RL), export du graphe inféré (`graphe.ttl`) et vérification des inférences dans le Workbench.
 
 ## Contenu du dépôt
 
 | Chemin | Rôle |
 |---|---|
 | `ontologie.ttl` | ontologie (classes, propriétés, libellés `@fr` et `@en`) |
-| `conversion/convertir_hatvp_finance.py` | script Python (rdflib) : JSON HATVP vers RDF/Turtle |
-| `requetes/` | requêtes SPARQL `.rq` commentées, une par question de compétence |
+| `graphe-initial.ttl` | données RDF avant inférence (HATVP + codes NAF de Sirene) |
+| `data/convertir_hatvp_sirene_rdf.py` | script qui produit `graphe-initial.ttl` (HATVP + Sirene, exercices 2024-2025) |
+| `data/convertir_parquet_csv.py`, `data/lire_parquet.py` | extraction des unités légales financières du Parquet Sirene vers `data/sirene_finance.csv` |
+| `conversion/convertir_hatvp_finance.py` | version complète côté HATVP (tous les exercices, chaîne d'affiliations entière, sans Sirene) |
+| `requetes/` | requêtes SPARQL `.rq` commentées (`q2_affiliations.rq`, `q3_naf.rq`, `q5_categories.rq` : variantes courtes) |
 | `tests/` | instances de test et vérification des inférences (HermiT, OWL-RL) |
 | `data/` | description des sources (les fichiers bruts ne sont pas versionnés) |
 | `docs/` | fiche projet du jalon 1, schéma de l'ontologie |
@@ -55,23 +58,30 @@ source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-1. Télécharger le JSON HATVP dans `data/raw/` (voir `data/README.md`).
-2. Convertir (environ 1 minute, 397 000 triplets) :
+1. Télécharger le JSON HATVP et le Parquet Sirene (voir `data/README.md`).
+2. Reproduire `graphe-initial.ttl` : placer `agora_repertoire_opendata.json` et `sirene.parquet` dans `data/`, puis, depuis `data/` :
+   ```bash
+   cd data
+   python convertir_parquet_csv.py          # produit sirene_finance.csv (déjà versionné)
+   python convertir_hatvp_sirene_rdf.py     # produit graphe-initial.ttl
+   ```
+   Autre conversion, complète côté HATVP (environ 1 minute, 397 000 triplets), avec le JSON dans `data/raw/` :
    ```bash
    python conversion/convertir_hatvp_finance.py data/raw/agora_repertoire_opendata.json --sortie out/graphe-hatvp-finance.ttl
    ```
    Options : `--annees 2024 2025` pour restreindre les exercices, `--max-organisations 60` pour un essai rapide.
-3. Vérifier l'ontologie et les inférences sur les instances de test :
+3. Vérifier l'ontologie et les inférences (HermiT et OWL-RL) :
    ```bash
-   python tests/verifier_inferences.py
-   python tests/tester_requetes.py
+   python tests/verifier_inferences.py     # instances de test : cohérence + triplets attendus
+   python tests/tester_requetes.py         # requêtes sur les instances de test, sans puis avec inférence
+   python tests/tester_graphe_initial.py   # requêtes sur le graphe réel, sans puis avec inférence
    ```
 
 ## Reproduire le dépôt GraphDB
 
-1. Installer GraphDB (https://graphdb.ontotext.com/) et ouvrir le Workbench.
+1. Installer GraphDB (https://www.ontotext.com/products/graphdb/) et ouvrir le Workbench. À partir de la version 11, même l'édition Free demande un fichier de licence gratuit, à demander sur le site de l'éditeur ; les versions 10.x en édition Free n'en demandent pas.
 2. Setup > Repositories > Create new repository > GraphDB repository, ruleset **OWL2-RL**.
-3. Import > Upload RDF files : importer `ontologie.ttl`, puis `out/graphe-hatvp-finance.ttl`.
+3. Import > Upload RDF files : importer `ontologie.ttl`, puis `graphe-initial.ttl`.
 4. SPARQL : exécuter les requêtes du dossier `requetes/`. Pour voir uniquement les triplets déclarés (sans inférence), ajouter `FROM <http://www.ontotext.com/explicit>`.
 
 ## Sources et licences

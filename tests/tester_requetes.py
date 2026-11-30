@@ -32,7 +32,7 @@ def verifier(nom, condition):
 q1 = lancer(sans, "q1_ministeres_categories_decisions.rq")
 verifier(f"Q1 sans inférence : {len(q1)} lignes (ministère, catégorie, décision)", len(q1) == 3)
 for fichier, nom, attendu_sans, attendu_avec in [
-    ("q2_federations_directes_indirectes.rq", "Q2", 1, 2),
+    ("q2_federations_directes_indirectes.rq", "Q2", 0, 2),
     ("q3_organisations_finance.rq", "Q3", 0, 1),
 ]:
     a, b = lancer(sans, fichier), lancer(avec, fichier)
