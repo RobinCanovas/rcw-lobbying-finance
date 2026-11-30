@@ -1,0 +1,12 @@
+PREFIX ex: <https://example.org/rcw/lobbying/>
+
+# Q5 : regroupement national/local par subPropertyOf
+SELECT ?categorie (COUNT(DISTINCT ?action) AS ?nombreActions) WHERE {
+  VALUES (?propriete ?categorie) {
+    (ex:viseResponsableNational "National")
+    (ex:viseResponsableLocal "Local")
+  }
+  ?action ?propriete ?responsable .
+}
+GROUP BY ?categorie
+ORDER BY ?categorie

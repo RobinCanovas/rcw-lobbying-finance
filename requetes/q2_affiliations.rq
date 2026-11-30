@@ -1,0 +1,12 @@
+PREFIX ex: <https://example.org/rcw/lobbying/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Q2 : rattachements non declares directement, obtenus par sous-propriete et transitivite
+SELECT DISTINCT ?organisation ?nom ?affiliation ?nomAffiliation WHERE {
+  ?organisation ex:estRattacheA ?affiliation .
+  FILTER(?organisation != ?affiliation)
+  FILTER NOT EXISTS { ?organisation ex:estAffiliéÀ ?affiliation }
+  OPTIONAL { ?organisation rdfs:label ?nom . FILTER(LANG(?nom) = "fr") }
+  OPTIONAL { ?affiliation rdfs:label ?nomAffiliation . FILTER(LANG(?nomAffiliation) = "fr") }
+}
+LIMIT 20

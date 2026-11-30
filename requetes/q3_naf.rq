@@ -1,0 +1,6 @@
+PREFIX ex: <https://example.org/rcw/lobbying/>
+
+# Q3 : organisations classifiees en finance par la hierarchie des classes NAF Rev. 2
+SELECT (COUNT(DISTINCT ?organisation) AS ?total) WHERE {
+  ?organisation a ex:NAF_K .
+}

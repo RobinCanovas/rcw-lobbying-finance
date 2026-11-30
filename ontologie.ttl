@@ -6,7 +6,7 @@
 
 <https://example.org/rcw/lobbying> a owl:Ontology ;
     rdfs:label "Lobbying et finance"@fr ;
-    rdfs:comment "Premier exemple d'ontologie pour le répertoire HATVP (jalon 2)."@fr .
+    rdfs:comment "Ontologie HATVP + classification NAF rev. 2 pour le projet RCW."@fr .
 
 # ---------------------------------------------------------------------------
 # Classes
@@ -73,11 +73,20 @@
     rdfs:domain :ActionRepresentation ; rdfs:range :CategorieResponsable ;
     rdfs:label "vise la catégorie de responsable"@fr .
 
-# --- Q2 : propriété transitive (banque -> fédération -> confédération) -----
-:estAffiliéÀ a owl:ObjectProperty, owl:TransitiveProperty ;
+# --- Q2 : affiliation déclarée directe + rattachement transitif ----------
+# Les faits du JSON utilisent :estAffiliéÀ et ne sont pas modifiés.
+# Le raisonneur déduit :estRattacheA (y compris les rattachements indirects).
+:estRattacheA a owl:ObjectProperty, owl:TransitiveProperty ;
     rdfs:domain :Organisation ; rdfs:range :Organisation ;
-    rdfs:label "est affiliée à"@fr ;
-    rdfs:comment "Relie une organisation à celle dont elle est membre."@fr .
+    rdfs:label "est directement ou indirectement rattachée à"@fr,
+               "is directly or indirectly associated with"@en ;
+    rdfs:comment "Relation de rattachement déduite d'une chaîne d'affiliations déclarées ; ne signifie pas une adhésion directe."@fr .
+
+:estAffiliéÀ a owl:ObjectProperty ;
+    rdfs:subPropertyOf :estRattacheA ;
+    rdfs:domain :Organisation ; rdfs:range :Organisation ;
+    rdfs:label "est directement affiliée à"@fr ;
+    rdfs:comment "Affiliation directement déclarée par l'organisation dans la HATVP."@fr .
 
 # --- Q5 : sous-propriétés (national / local) --------------------------------
 :viseResponsableNational a owl:ObjectProperty ;
@@ -91,14 +100,17 @@
     rdfs:label "vise un responsable local"@fr .
 
 :viseGouvernement a owl:ObjectProperty ;
+    rdfs:domain :ActionRepresentation ; rdfs:range :CategorieResponsable ;
     rdfs:subPropertyOf :viseResponsableNational ;
     rdfs:label "vise le Gouvernement"@fr .
 
 :viseParlementaire a owl:ObjectProperty ;
+    rdfs:domain :ActionRepresentation ; rdfs:range :CategorieResponsable ;
     rdfs:subPropertyOf :viseResponsableNational ;
     rdfs:label "vise un parlementaire"@fr .
 
 :viseCollectivité a owl:ObjectProperty ;
+    rdfs:domain :ActionRepresentation ; rdfs:range :CategorieResponsable ;
     rdfs:subPropertyOf :viseResponsableLocal ;
     rdfs:label "vise une collectivité"@fr .
 
@@ -113,19 +125,717 @@
     rdfs:label "identifiant HATVP"@fr .
 :annee a owl:DatatypeProperty ; rdfs:domain :ActiviteLobbying ; rdfs:range xsd:integer ;
     rdfs:label "année de l'exercice"@fr .
-:moyenDeclare a owl:DatatypeProperty ; rdfs:domain :ActionRepresentation ;
+:moyenDeclare a owl:DatatypeProperty ; rdfs:domain :ActionRepresentation ; rdfs:range rdfs:Literal ;
     rdfs:label "moyen d'action déclaré"@fr .
 
 # ---------------------------------------------------------------------------
-# Q3 : classes NAF emboîtées (exemple pour 64.19Z, les banques)
-# Les ~850 classes réelles seront générées depuis le fichier NAF de l'Insee ;
-# une organisation sera typée par son code NAF (via Sirene).
+# Q3 - NAF rév. 2 (2008) : hiérarchie des codes effectivement présents
+# dans le graphe-initial.ttl (52 sous-classes observées).
+# Source : INSEE, https://www.insee.fr/fr/information/2120875
+# La NAF rév. 2 est utilisée pour le périmètre du fichier Sirene traité.
+# Les divisions 64, 65 et 66 appartiennent à la section K (finance).
+# Les autres divisions ne sont PAS rattachées à NAF_K.
 # ---------------------------------------------------------------------------
-:NAF_K     a owl:Class ; rdfs:subClassOf :Organisation ; rdfs:label "NAF section K"@fr .
-:NAF_64    a owl:Class ; rdfs:subClassOf :NAF_K    ; rdfs:label "NAF division 64"@fr .
-:NAF_641   a owl:Class ; rdfs:subClassOf :NAF_64   ; rdfs:label "NAF groupe 64.1"@fr .
-:NAF_6419  a owl:Class ; rdfs:subClassOf :NAF_641  ; rdfs:label "NAF classe 64.19"@fr .
-:NAF_6419Z a owl:Class ; rdfs:subClassOf :NAF_6419 ; rdfs:label "NAF sous-classe 64.19Z"@fr .
+:NAF_C a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section C - Industrie manufacturière"@fr, "NAF section C - Manufacturing"@en .
+
+:NAF_26 a owl:Class ;
+    rdfs:subClassOf :NAF_C ;
+    rdfs:label "NAF division 26 - Fabrication de produits informatiques, électroniques et optiques"@fr, "NAF division 26"@en .
+
+:NAF_261 a owl:Class ;
+    rdfs:subClassOf :NAF_26 ;
+    rdfs:label "NAF groupe 26.1"@fr, "NAF group 26.1"@en .
+
+:NAF_2612 a owl:Class ;
+    rdfs:subClassOf :NAF_261 ;
+    rdfs:label "NAF classe 26.12"@fr, "NAF class 26.12"@en .
+
+:NAF_2612Z a owl:Class ;
+    rdfs:subClassOf :NAF_2612 ;
+    rdfs:label "NAF sous-classe 26.12Z"@fr, "NAF subclass 26.12Z"@en .
+
+:NAF_G a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section G - Commerce ; réparation d’automobiles et de motocycles"@fr, "NAF section G - Wholesale and retail trade"@en .
+
+:NAF_46 a owl:Class ;
+    rdfs:subClassOf :NAF_G ;
+    rdfs:label "NAF division 46 - Commerce de gros"@fr, "NAF division 46"@en .
+
+:NAF_464 a owl:Class ;
+    rdfs:subClassOf :NAF_46 ;
+    rdfs:label "NAF groupe 46.4"@fr, "NAF group 46.4"@en .
+
+:NAF_469 a owl:Class ;
+    rdfs:subClassOf :NAF_46 ;
+    rdfs:label "NAF groupe 46.9"@fr, "NAF group 46.9"@en .
+
+:NAF_4646 a owl:Class ;
+    rdfs:subClassOf :NAF_464 ;
+    rdfs:label "NAF classe 46.46"@fr, "NAF class 46.46"@en .
+
+:NAF_4690 a owl:Class ;
+    rdfs:subClassOf :NAF_469 ;
+    rdfs:label "NAF classe 46.90"@fr, "NAF class 46.90"@en .
+
+:NAF_4646Z a owl:Class ;
+    rdfs:subClassOf :NAF_4646 ;
+    rdfs:label "NAF sous-classe 46.46Z"@fr, "NAF subclass 46.46Z"@en .
+
+:NAF_4690Z a owl:Class ;
+    rdfs:subClassOf :NAF_4690 ;
+    rdfs:label "NAF sous-classe 46.90Z"@fr, "NAF subclass 46.90Z"@en .
+
+:NAF_47 a owl:Class ;
+    rdfs:subClassOf :NAF_G ;
+    rdfs:label "NAF division 47 - Commerce de détail"@fr, "NAF division 47"@en .
+
+:NAF_479 a owl:Class ;
+    rdfs:subClassOf :NAF_47 ;
+    rdfs:label "NAF groupe 47.9"@fr, "NAF group 47.9"@en .
+
+:NAF_4791 a owl:Class ;
+    rdfs:subClassOf :NAF_479 ;
+    rdfs:label "NAF classe 47.91"@fr, "NAF class 47.91"@en .
+
+:NAF_4791A a owl:Class ;
+    rdfs:subClassOf :NAF_4791 ;
+    rdfs:label "NAF sous-classe 47.91A"@fr, "NAF subclass 47.91A"@en .
+
+:NAF_J a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section J - Information et communication"@fr, "NAF section J - Information and communication"@en .
+
+:NAF_58 a owl:Class ;
+    rdfs:subClassOf :NAF_J ;
+    rdfs:label "NAF division 58 - Édition"@fr, "NAF division 58"@en .
+
+:NAF_582 a owl:Class ;
+    rdfs:subClassOf :NAF_58 ;
+    rdfs:label "NAF groupe 58.2"@fr, "NAF group 58.2"@en .
+
+:NAF_5829 a owl:Class ;
+    rdfs:subClassOf :NAF_582 ;
+    rdfs:label "NAF classe 58.29"@fr, "NAF class 58.29"@en .
+
+:NAF_5829C a owl:Class ;
+    rdfs:subClassOf :NAF_5829 ;
+    rdfs:label "NAF sous-classe 58.29C"@fr, "NAF subclass 58.29C"@en .
+
+:NAF_61 a owl:Class ;
+    rdfs:subClassOf :NAF_J ;
+    rdfs:label "NAF division 61 - Télécommunications"@fr, "NAF division 61"@en .
+
+:NAF_612 a owl:Class ;
+    rdfs:subClassOf :NAF_61 ;
+    rdfs:label "NAF groupe 61.2"@fr, "NAF group 61.2"@en .
+
+:NAF_619 a owl:Class ;
+    rdfs:subClassOf :NAF_61 ;
+    rdfs:label "NAF groupe 61.9"@fr, "NAF group 61.9"@en .
+
+:NAF_6120 a owl:Class ;
+    rdfs:subClassOf :NAF_612 ;
+    rdfs:label "NAF classe 61.20"@fr, "NAF class 61.20"@en .
+
+:NAF_6190 a owl:Class ;
+    rdfs:subClassOf :NAF_619 ;
+    rdfs:label "NAF classe 61.90"@fr, "NAF class 61.90"@en .
+
+:NAF_6120Z a owl:Class ;
+    rdfs:subClassOf :NAF_6120 ;
+    rdfs:label "NAF sous-classe 61.20Z"@fr, "NAF subclass 61.20Z"@en .
+
+:NAF_6190Z a owl:Class ;
+    rdfs:subClassOf :NAF_6190 ;
+    rdfs:label "NAF sous-classe 61.90Z"@fr, "NAF subclass 61.90Z"@en .
+
+:NAF_62 a owl:Class ;
+    rdfs:subClassOf :NAF_J ;
+    rdfs:label "NAF division 62 - Programmation, conseil et autres activités informatiques"@fr, "NAF division 62"@en .
+
+:NAF_620 a owl:Class ;
+    rdfs:subClassOf :NAF_62 ;
+    rdfs:label "NAF groupe 62.0"@fr, "NAF group 62.0"@en .
+
+:NAF_6201 a owl:Class ;
+    rdfs:subClassOf :NAF_620 ;
+    rdfs:label "NAF classe 62.01"@fr, "NAF class 62.01"@en .
+
+:NAF_6202 a owl:Class ;
+    rdfs:subClassOf :NAF_620 ;
+    rdfs:label "NAF classe 62.02"@fr, "NAF class 62.02"@en .
+
+:NAF_6203 a owl:Class ;
+    rdfs:subClassOf :NAF_620 ;
+    rdfs:label "NAF classe 62.03"@fr, "NAF class 62.03"@en .
+
+:NAF_6201Z a owl:Class ;
+    rdfs:subClassOf :NAF_6201 ;
+    rdfs:label "NAF sous-classe 62.01Z"@fr, "NAF subclass 62.01Z"@en .
+
+:NAF_6202A a owl:Class ;
+    rdfs:subClassOf :NAF_6202 ;
+    rdfs:label "NAF sous-classe 62.02A"@fr, "NAF subclass 62.02A"@en .
+
+:NAF_6203Z a owl:Class ;
+    rdfs:subClassOf :NAF_6203 ;
+    rdfs:label "NAF sous-classe 62.03Z"@fr, "NAF subclass 62.03Z"@en .
+
+:NAF_63 a owl:Class ;
+    rdfs:subClassOf :NAF_J ;
+    rdfs:label "NAF division 63 - Services d’information"@fr, "NAF division 63"@en .
+
+:NAF_631 a owl:Class ;
+    rdfs:subClassOf :NAF_63 ;
+    rdfs:label "NAF groupe 63.1"@fr, "NAF group 63.1"@en .
+
+:NAF_6311 a owl:Class ;
+    rdfs:subClassOf :NAF_631 ;
+    rdfs:label "NAF classe 63.11"@fr, "NAF class 63.11"@en .
+
+:NAF_6312 a owl:Class ;
+    rdfs:subClassOf :NAF_631 ;
+    rdfs:label "NAF classe 63.12"@fr, "NAF class 63.12"@en .
+
+:NAF_6311Z a owl:Class ;
+    rdfs:subClassOf :NAF_6311 ;
+    rdfs:label "NAF sous-classe 63.11Z"@fr, "NAF subclass 63.11Z"@en .
+
+:NAF_6312Z a owl:Class ;
+    rdfs:subClassOf :NAF_6312 ;
+    rdfs:label "NAF sous-classe 63.12Z"@fr, "NAF subclass 63.12Z"@en .
+
+:NAF_K a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section K - Activités financières et d’assurance"@fr, "NAF section K - Financial and insurance activities"@en .
+
+:NAF_64 a owl:Class ;
+    rdfs:subClassOf :NAF_K ;
+    rdfs:label "NAF division 64 - Activités des services financiers, hors assurance et caisses de retraite"@fr, "NAF division 64"@en .
+
+:NAF_641 a owl:Class ;
+    rdfs:subClassOf :NAF_64 ;
+    rdfs:label "NAF groupe 64.1 - Intermédiation monétaire"@fr, "NAF group 64.1"@en .
+
+:NAF_642 a owl:Class ;
+    rdfs:subClassOf :NAF_64 ;
+    rdfs:label "NAF groupe 64.2 - Activités des sociétés holding"@fr, "NAF group 64.2"@en .
+
+:NAF_643 a owl:Class ;
+    rdfs:subClassOf :NAF_64 ;
+    rdfs:label "NAF groupe 64.3 - Fonds de placement et entités financières similaires"@fr, "NAF group 64.3"@en .
+
+:NAF_649 a owl:Class ;
+    rdfs:subClassOf :NAF_64 ;
+    rdfs:label "NAF groupe 64.9 - Autres activités des services financiers, hors assurance et caisses de retraite"@fr, "NAF group 64.9"@en .
+
+:NAF_6419 a owl:Class ;
+    rdfs:subClassOf :NAF_641 ;
+    rdfs:label "NAF classe 64.19 - Autres intermédiations monétaires"@fr, "NAF class 64.19"@en .
+
+:NAF_6420 a owl:Class ;
+    rdfs:subClassOf :NAF_642 ;
+    rdfs:label "NAF classe 64.20 - Activités des sociétés holding"@fr, "NAF class 64.20"@en .
+
+:NAF_6430 a owl:Class ;
+    rdfs:subClassOf :NAF_643 ;
+    rdfs:label "NAF classe 64.30 - Fonds de placement et entités financières similaires"@fr, "NAF class 64.30"@en .
+
+:NAF_6491 a owl:Class ;
+    rdfs:subClassOf :NAF_649 ;
+    rdfs:label "NAF classe 64.91 - Crédit-bail"@fr, "NAF class 64.91"@en .
+
+:NAF_6492 a owl:Class ;
+    rdfs:subClassOf :NAF_649 ;
+    rdfs:label "NAF classe 64.92 - Autre distribution de crédit"@fr, "NAF class 64.92"@en .
+
+:NAF_6499 a owl:Class ;
+    rdfs:subClassOf :NAF_649 ;
+    rdfs:label "NAF classe 64.99 - Autres activités des services financiers, hors assurance et caisses de retraite, n.c.a."@fr, "NAF class 64.99"@en .
+
+:NAF_6419Z a owl:Class ;
+    rdfs:subClassOf :NAF_6419 ;
+    rdfs:label "NAF sous-classe 64.19Z - Autres intermédiations monétaires"@fr, "NAF subclass 64.19Z"@en .
+
+:NAF_6420Z a owl:Class ;
+    rdfs:subClassOf :NAF_6420 ;
+    rdfs:label "NAF sous-classe 64.20Z - Activités des sociétés holding"@fr, "NAF subclass 64.20Z"@en .
+
+:NAF_6430Z a owl:Class ;
+    rdfs:subClassOf :NAF_6430 ;
+    rdfs:label "NAF sous-classe 64.30Z - Fonds de placement et entités financières similaires"@fr, "NAF subclass 64.30Z"@en .
+
+:NAF_6491Z a owl:Class ;
+    rdfs:subClassOf :NAF_6491 ;
+    rdfs:label "NAF sous-classe 64.91Z - Crédit-bail"@fr, "NAF subclass 64.91Z"@en .
+
+:NAF_6492Z a owl:Class ;
+    rdfs:subClassOf :NAF_6492 ;
+    rdfs:label "NAF sous-classe 64.92Z - Autre distribution de crédit"@fr, "NAF subclass 64.92Z"@en .
+
+:NAF_6499Z a owl:Class ;
+    rdfs:subClassOf :NAF_6499 ;
+    rdfs:label "NAF sous-classe 64.99Z - Autres activités des services financiers, hors assurance et caisses de retraite, n.c.a."@fr, "NAF subclass 64.99Z"@en .
+
+:NAF_65 a owl:Class ;
+    rdfs:subClassOf :NAF_K ;
+    rdfs:label "NAF division 65 - Assurance"@fr, "NAF division 65"@en .
+
+:NAF_651 a owl:Class ;
+    rdfs:subClassOf :NAF_65 ;
+    rdfs:label "NAF groupe 65.1 - Assurance"@fr, "NAF group 65.1"@en .
+
+:NAF_652 a owl:Class ;
+    rdfs:subClassOf :NAF_65 ;
+    rdfs:label "NAF groupe 65.2 - Réassurance"@fr, "NAF group 65.2"@en .
+
+:NAF_653 a owl:Class ;
+    rdfs:subClassOf :NAF_65 ;
+    rdfs:label "NAF groupe 65.3 - Caisses de retraite"@fr, "NAF group 65.3"@en .
+
+:NAF_6511 a owl:Class ;
+    rdfs:subClassOf :NAF_651 ;
+    rdfs:label "NAF classe 65.11 - Assurance vie"@fr, "NAF class 65.11"@en .
+
+:NAF_6512 a owl:Class ;
+    rdfs:subClassOf :NAF_651 ;
+    rdfs:label "NAF classe 65.12 - Autres assurances"@fr, "NAF class 65.12"@en .
+
+:NAF_6520 a owl:Class ;
+    rdfs:subClassOf :NAF_652 ;
+    rdfs:label "NAF classe 65.20 - Réassurance"@fr, "NAF class 65.20"@en .
+
+:NAF_6530 a owl:Class ;
+    rdfs:subClassOf :NAF_653 ;
+    rdfs:label "NAF classe 65.30 - Caisses de retraite"@fr, "NAF class 65.30"@en .
+
+:NAF_6511Z a owl:Class ;
+    rdfs:subClassOf :NAF_6511 ;
+    rdfs:label "NAF sous-classe 65.11Z - Assurance vie"@fr, "NAF subclass 65.11Z"@en .
+
+:NAF_6512Z a owl:Class ;
+    rdfs:subClassOf :NAF_6512 ;
+    rdfs:label "NAF sous-classe 65.12Z - Autres assurances"@fr, "NAF subclass 65.12Z"@en .
+
+:NAF_6520Z a owl:Class ;
+    rdfs:subClassOf :NAF_6520 ;
+    rdfs:label "NAF sous-classe 65.20Z - Réassurance"@fr, "NAF subclass 65.20Z"@en .
+
+:NAF_6530Z a owl:Class ;
+    rdfs:subClassOf :NAF_6530 ;
+    rdfs:label "NAF sous-classe 65.30Z - Caisses de retraite"@fr, "NAF subclass 65.30Z"@en .
+
+:NAF_66 a owl:Class ;
+    rdfs:subClassOf :NAF_K ;
+    rdfs:label "NAF division 66 - Activités auxiliaires de services financiers et d’assurance"@fr, "NAF division 66"@en .
+
+:NAF_661 a owl:Class ;
+    rdfs:subClassOf :NAF_66 ;
+    rdfs:label "NAF groupe 66.1 - Activités auxiliaires des services financiers"@fr, "NAF group 66.1"@en .
+
+:NAF_662 a owl:Class ;
+    rdfs:subClassOf :NAF_66 ;
+    rdfs:label "NAF groupe 66.2 - Activités auxiliaires d’assurance et de caisses de retraite"@fr, "NAF group 66.2"@en .
+
+:NAF_663 a owl:Class ;
+    rdfs:subClassOf :NAF_66 ;
+    rdfs:label "NAF groupe 66.3 - Gestion de fonds"@fr, "NAF group 66.3"@en .
+
+:NAF_6611 a owl:Class ;
+    rdfs:subClassOf :NAF_661 ;
+    rdfs:label "NAF classe 66.11 - Administration de marchés financiers"@fr, "NAF class 66.11"@en .
+
+:NAF_6619 a owl:Class ;
+    rdfs:subClassOf :NAF_661 ;
+    rdfs:label "NAF classe 66.19 - Autres activités auxiliaires de services financiers"@fr, "NAF class 66.19"@en .
+
+:NAF_6621 a owl:Class ;
+    rdfs:subClassOf :NAF_662 ;
+    rdfs:label "NAF classe 66.21 - Évaluation des risques et dommages"@fr, "NAF class 66.21"@en .
+
+:NAF_6622 a owl:Class ;
+    rdfs:subClassOf :NAF_662 ;
+    rdfs:label "NAF classe 66.22 - Activités des agents et courtiers d’assurances"@fr, "NAF class 66.22"@en .
+
+:NAF_6629 a owl:Class ;
+    rdfs:subClassOf :NAF_662 ;
+    rdfs:label "NAF classe 66.29 - Autres activités auxiliaires d’assurance et de caisses de retraite"@fr, "NAF class 66.29"@en .
+
+:NAF_6630 a owl:Class ;
+    rdfs:subClassOf :NAF_663 ;
+    rdfs:label "NAF classe 66.30 - Gestion de fonds"@fr, "NAF class 66.30"@en .
+
+:NAF_6611Z a owl:Class ;
+    rdfs:subClassOf :NAF_6611 ;
+    rdfs:label "NAF sous-classe 66.11Z - Administration de marchés financiers"@fr, "NAF subclass 66.11Z"@en .
+
+:NAF_6619B a owl:Class ;
+    rdfs:subClassOf :NAF_6619 ;
+    rdfs:label "NAF sous-classe 66.19B - Autres activités auxiliaires de services financiers"@fr, "NAF subclass 66.19B"@en .
+
+:NAF_6621Z a owl:Class ;
+    rdfs:subClassOf :NAF_6621 ;
+    rdfs:label "NAF sous-classe 66.21Z - Évaluation des risques et dommages"@fr, "NAF subclass 66.21Z"@en .
+
+:NAF_6622Z a owl:Class ;
+    rdfs:subClassOf :NAF_6622 ;
+    rdfs:label "NAF sous-classe 66.22Z - Activités des agents et courtiers d’assurances"@fr, "NAF subclass 66.22Z"@en .
+
+:NAF_6629Z a owl:Class ;
+    rdfs:subClassOf :NAF_6629 ;
+    rdfs:label "NAF sous-classe 66.29Z - Autres activités auxiliaires d’assurance et de caisses de retraite"@fr, "NAF subclass 66.29Z"@en .
+
+:NAF_6630Z a owl:Class ;
+    rdfs:subClassOf :NAF_6630 ;
+    rdfs:label "NAF sous-classe 66.30Z - Gestion de fonds"@fr, "NAF subclass 66.30Z"@en .
+
+:NAF_L a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section L - Activités immobilières"@fr, "NAF section L - Real estate activities"@en .
+
+:NAF_68 a owl:Class ;
+    rdfs:subClassOf :NAF_L ;
+    rdfs:label "NAF division 68 - Activités immobilières"@fr, "NAF division 68"@en .
+
+:NAF_682 a owl:Class ;
+    rdfs:subClassOf :NAF_68 ;
+    rdfs:label "NAF groupe 68.2"@fr, "NAF group 68.2"@en .
+
+:NAF_683 a owl:Class ;
+    rdfs:subClassOf :NAF_68 ;
+    rdfs:label "NAF groupe 68.3"@fr, "NAF group 68.3"@en .
+
+:NAF_6820 a owl:Class ;
+    rdfs:subClassOf :NAF_682 ;
+    rdfs:label "NAF classe 68.20"@fr, "NAF class 68.20"@en .
+
+:NAF_6831 a owl:Class ;
+    rdfs:subClassOf :NAF_683 ;
+    rdfs:label "NAF classe 68.31"@fr, "NAF class 68.31"@en .
+
+:NAF_6832 a owl:Class ;
+    rdfs:subClassOf :NAF_683 ;
+    rdfs:label "NAF classe 68.32"@fr, "NAF class 68.32"@en .
+
+:NAF_6820A a owl:Class ;
+    rdfs:subClassOf :NAF_6820 ;
+    rdfs:label "NAF sous-classe 68.20A"@fr, "NAF subclass 68.20A"@en .
+
+:NAF_6820B a owl:Class ;
+    rdfs:subClassOf :NAF_6820 ;
+    rdfs:label "NAF sous-classe 68.20B"@fr, "NAF subclass 68.20B"@en .
+
+:NAF_6831Z a owl:Class ;
+    rdfs:subClassOf :NAF_6831 ;
+    rdfs:label "NAF sous-classe 68.31Z"@fr, "NAF subclass 68.31Z"@en .
+
+:NAF_6832A a owl:Class ;
+    rdfs:subClassOf :NAF_6832 ;
+    rdfs:label "NAF sous-classe 68.32A"@fr, "NAF subclass 68.32A"@en .
+
+:NAF_M a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section M - Activités spécialisées, scientifiques et techniques"@fr, "NAF section M - Professional, scientific and technical activities"@en .
+
+:NAF_69 a owl:Class ;
+    rdfs:subClassOf :NAF_M ;
+    rdfs:label "NAF division 69 - Activités juridiques et comptables"@fr, "NAF division 69"@en .
+
+:NAF_691 a owl:Class ;
+    rdfs:subClassOf :NAF_69 ;
+    rdfs:label "NAF groupe 69.1"@fr, "NAF group 69.1"@en .
+
+:NAF_692 a owl:Class ;
+    rdfs:subClassOf :NAF_69 ;
+    rdfs:label "NAF groupe 69.2"@fr, "NAF group 69.2"@en .
+
+:NAF_6910 a owl:Class ;
+    rdfs:subClassOf :NAF_691 ;
+    rdfs:label "NAF classe 69.10"@fr, "NAF class 69.10"@en .
+
+:NAF_6920 a owl:Class ;
+    rdfs:subClassOf :NAF_692 ;
+    rdfs:label "NAF classe 69.20"@fr, "NAF class 69.20"@en .
+
+:NAF_6910Z a owl:Class ;
+    rdfs:subClassOf :NAF_6910 ;
+    rdfs:label "NAF sous-classe 69.10Z"@fr, "NAF subclass 69.10Z"@en .
+
+:NAF_6920Z a owl:Class ;
+    rdfs:subClassOf :NAF_6920 ;
+    rdfs:label "NAF sous-classe 69.20Z"@fr, "NAF subclass 69.20Z"@en .
+
+:NAF_70 a owl:Class ;
+    rdfs:subClassOf :NAF_M ;
+    rdfs:label "NAF division 70 - Activités des sièges sociaux ; conseil de gestion"@fr, "NAF division 70"@en .
+
+:NAF_701 a owl:Class ;
+    rdfs:subClassOf :NAF_70 ;
+    rdfs:label "NAF groupe 70.1"@fr, "NAF group 70.1"@en .
+
+:NAF_702 a owl:Class ;
+    rdfs:subClassOf :NAF_70 ;
+    rdfs:label "NAF groupe 70.2"@fr, "NAF group 70.2"@en .
+
+:NAF_7010 a owl:Class ;
+    rdfs:subClassOf :NAF_701 ;
+    rdfs:label "NAF classe 70.10"@fr, "NAF class 70.10"@en .
+
+:NAF_7021 a owl:Class ;
+    rdfs:subClassOf :NAF_702 ;
+    rdfs:label "NAF classe 70.21"@fr, "NAF class 70.21"@en .
+
+:NAF_7022 a owl:Class ;
+    rdfs:subClassOf :NAF_702 ;
+    rdfs:label "NAF classe 70.22"@fr, "NAF class 70.22"@en .
+
+:NAF_7010Z a owl:Class ;
+    rdfs:subClassOf :NAF_7010 ;
+    rdfs:label "NAF sous-classe 70.10Z"@fr, "NAF subclass 70.10Z"@en .
+
+:NAF_7021Z a owl:Class ;
+    rdfs:subClassOf :NAF_7021 ;
+    rdfs:label "NAF sous-classe 70.21Z"@fr, "NAF subclass 70.21Z"@en .
+
+:NAF_7022Z a owl:Class ;
+    rdfs:subClassOf :NAF_7022 ;
+    rdfs:label "NAF sous-classe 70.22Z"@fr, "NAF subclass 70.22Z"@en .
+
+:NAF_71 a owl:Class ;
+    rdfs:subClassOf :NAF_M ;
+    rdfs:label "NAF division 71 - Architecture, ingénierie et analyses techniques"@fr, "NAF division 71"@en .
+
+:NAF_711 a owl:Class ;
+    rdfs:subClassOf :NAF_71 ;
+    rdfs:label "NAF groupe 71.1"@fr, "NAF group 71.1"@en .
+
+:NAF_7112 a owl:Class ;
+    rdfs:subClassOf :NAF_711 ;
+    rdfs:label "NAF classe 71.12"@fr, "NAF class 71.12"@en .
+
+:NAF_7112B a owl:Class ;
+    rdfs:subClassOf :NAF_7112 ;
+    rdfs:label "NAF sous-classe 71.12B"@fr, "NAF subclass 71.12B"@en .
+
+:NAF_72 a owl:Class ;
+    rdfs:subClassOf :NAF_M ;
+    rdfs:label "NAF division 72 - Recherche-développement scientifique"@fr, "NAF division 72"@en .
+
+:NAF_721 a owl:Class ;
+    rdfs:subClassOf :NAF_72 ;
+    rdfs:label "NAF groupe 72.1"@fr, "NAF group 72.1"@en .
+
+:NAF_7219 a owl:Class ;
+    rdfs:subClassOf :NAF_721 ;
+    rdfs:label "NAF classe 72.19"@fr, "NAF class 72.19"@en .
+
+:NAF_7219Z a owl:Class ;
+    rdfs:subClassOf :NAF_7219 ;
+    rdfs:label "NAF sous-classe 72.19Z"@fr, "NAF subclass 72.19Z"@en .
+
+:NAF_73 a owl:Class ;
+    rdfs:subClassOf :NAF_M ;
+    rdfs:label "NAF division 73 - Publicité et études de marché"@fr, "NAF division 73"@en .
+
+:NAF_731 a owl:Class ;
+    rdfs:subClassOf :NAF_73 ;
+    rdfs:label "NAF groupe 73.1"@fr, "NAF group 73.1"@en .
+
+:NAF_732 a owl:Class ;
+    rdfs:subClassOf :NAF_73 ;
+    rdfs:label "NAF groupe 73.2"@fr, "NAF group 73.2"@en .
+
+:NAF_7311 a owl:Class ;
+    rdfs:subClassOf :NAF_731 ;
+    rdfs:label "NAF classe 73.11"@fr, "NAF class 73.11"@en .
+
+:NAF_7320 a owl:Class ;
+    rdfs:subClassOf :NAF_732 ;
+    rdfs:label "NAF classe 73.20"@fr, "NAF class 73.20"@en .
+
+:NAF_7311Z a owl:Class ;
+    rdfs:subClassOf :NAF_7311 ;
+    rdfs:label "NAF sous-classe 73.11Z"@fr, "NAF subclass 73.11Z"@en .
+
+:NAF_7320Z a owl:Class ;
+    rdfs:subClassOf :NAF_7320 ;
+    rdfs:label "NAF sous-classe 73.20Z"@fr, "NAF subclass 73.20Z"@en .
+
+:NAF_74 a owl:Class ;
+    rdfs:subClassOf :NAF_M ;
+    rdfs:label "NAF division 74 - Autres activités spécialisées, scientifiques et techniques"@fr, "NAF division 74"@en .
+
+:NAF_749 a owl:Class ;
+    rdfs:subClassOf :NAF_74 ;
+    rdfs:label "NAF groupe 74.9"@fr, "NAF group 74.9"@en .
+
+:NAF_7490 a owl:Class ;
+    rdfs:subClassOf :NAF_749 ;
+    rdfs:label "NAF classe 74.90"@fr, "NAF class 74.90"@en .
+
+:NAF_7490B a owl:Class ;
+    rdfs:subClassOf :NAF_7490 ;
+    rdfs:label "NAF sous-classe 74.90B"@fr, "NAF subclass 74.90B"@en .
+
+:NAF_N a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section N - Activités de services administratifs et de soutien"@fr, "NAF section N - Administrative and support service activities"@en .
+
+:NAF_77 a owl:Class ;
+    rdfs:subClassOf :NAF_N ;
+    rdfs:label "NAF division 77 - Activités de location et location-bail"@fr, "NAF division 77"@en .
+
+:NAF_771 a owl:Class ;
+    rdfs:subClassOf :NAF_77 ;
+    rdfs:label "NAF groupe 77.1"@fr, "NAF group 77.1"@en .
+
+:NAF_7711 a owl:Class ;
+    rdfs:subClassOf :NAF_771 ;
+    rdfs:label "NAF classe 77.11"@fr, "NAF class 77.11"@en .
+
+:NAF_7711B a owl:Class ;
+    rdfs:subClassOf :NAF_7711 ;
+    rdfs:label "NAF sous-classe 77.11B"@fr, "NAF subclass 77.11B"@en .
+
+:NAF_82 a owl:Class ;
+    rdfs:subClassOf :NAF_N ;
+    rdfs:label "NAF division 82 - Activités de soutien aux entreprises"@fr, "NAF division 82"@en .
+
+:NAF_823 a owl:Class ;
+    rdfs:subClassOf :NAF_82 ;
+    rdfs:label "NAF groupe 82.3"@fr, "NAF group 82.3"@en .
+
+:NAF_829 a owl:Class ;
+    rdfs:subClassOf :NAF_82 ;
+    rdfs:label "NAF groupe 82.9"@fr, "NAF group 82.9"@en .
+
+:NAF_8230 a owl:Class ;
+    rdfs:subClassOf :NAF_823 ;
+    rdfs:label "NAF classe 82.30"@fr, "NAF class 82.30"@en .
+
+:NAF_8291 a owl:Class ;
+    rdfs:subClassOf :NAF_829 ;
+    rdfs:label "NAF classe 82.91"@fr, "NAF class 82.91"@en .
+
+:NAF_8299 a owl:Class ;
+    rdfs:subClassOf :NAF_829 ;
+    rdfs:label "NAF classe 82.99"@fr, "NAF class 82.99"@en .
+
+:NAF_8230Z a owl:Class ;
+    rdfs:subClassOf :NAF_8230 ;
+    rdfs:label "NAF sous-classe 82.30Z"@fr, "NAF subclass 82.30Z"@en .
+
+:NAF_8291Z a owl:Class ;
+    rdfs:subClassOf :NAF_8291 ;
+    rdfs:label "NAF sous-classe 82.91Z"@fr, "NAF subclass 82.91Z"@en .
+
+:NAF_8299Z a owl:Class ;
+    rdfs:subClassOf :NAF_8299 ;
+    rdfs:label "NAF sous-classe 82.99Z"@fr, "NAF subclass 82.99Z"@en .
+
+:NAF_O a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section O - Administration publique"@fr, "NAF section O - Public administration"@en .
+
+:NAF_84 a owl:Class ;
+    rdfs:subClassOf :NAF_O ;
+    rdfs:label "NAF division 84 - Administration publique et défense"@fr, "NAF division 84"@en .
+
+:NAF_841 a owl:Class ;
+    rdfs:subClassOf :NAF_84 ;
+    rdfs:label "NAF groupe 84.1"@fr, "NAF group 84.1"@en .
+
+:NAF_8413 a owl:Class ;
+    rdfs:subClassOf :NAF_841 ;
+    rdfs:label "NAF classe 84.13"@fr, "NAF class 84.13"@en .
+
+:NAF_8413Z a owl:Class ;
+    rdfs:subClassOf :NAF_8413 ;
+    rdfs:label "NAF sous-classe 84.13Z"@fr, "NAF subclass 84.13Z"@en .
+
+:NAF_Q a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section Q - Santé humaine et action sociale"@fr, "NAF section Q - Human health and social work activities"@en .
+
+:NAF_88 a owl:Class ;
+    rdfs:subClassOf :NAF_Q ;
+    rdfs:label "NAF division 88 - Action sociale sans hébergement"@fr, "NAF division 88"@en .
+
+:NAF_889 a owl:Class ;
+    rdfs:subClassOf :NAF_88 ;
+    rdfs:label "NAF groupe 88.9"@fr, "NAF group 88.9"@en .
+
+:NAF_8899 a owl:Class ;
+    rdfs:subClassOf :NAF_889 ;
+    rdfs:label "NAF classe 88.99"@fr, "NAF class 88.99"@en .
+
+:NAF_8899B a owl:Class ;
+    rdfs:subClassOf :NAF_8899 ;
+    rdfs:label "NAF sous-classe 88.99B"@fr, "NAF subclass 88.99B"@en .
+
+:NAF_R a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section R - Arts, spectacles et activités récréatives"@fr, "NAF section R - Arts, entertainment and recreation"@en .
+
+:NAF_93 a owl:Class ;
+    rdfs:subClassOf :NAF_R ;
+    rdfs:label "NAF division 93 - Activités sportives, récréatives et de loisirs"@fr, "NAF division 93"@en .
+
+:NAF_931 a owl:Class ;
+    rdfs:subClassOf :NAF_93 ;
+    rdfs:label "NAF groupe 93.1"@fr, "NAF group 93.1"@en .
+
+:NAF_9312 a owl:Class ;
+    rdfs:subClassOf :NAF_931 ;
+    rdfs:label "NAF classe 93.12"@fr, "NAF class 93.12"@en .
+
+:NAF_9312Z a owl:Class ;
+    rdfs:subClassOf :NAF_9312 ;
+    rdfs:label "NAF sous-classe 93.12Z"@fr, "NAF subclass 93.12Z"@en .
+
+:NAF_S a owl:Class ;
+    rdfs:subClassOf :Organisation ;
+    rdfs:label "NAF section S - Autres activités de services"@fr, "NAF section S - Other service activities"@en .
+
+:NAF_94 a owl:Class ;
+    rdfs:subClassOf :NAF_S ;
+    rdfs:label "NAF division 94 - Activités des organisations associatives"@fr, "NAF division 94"@en .
+
+:NAF_941 a owl:Class ;
+    rdfs:subClassOf :NAF_94 ;
+    rdfs:label "NAF groupe 94.1"@fr, "NAF group 94.1"@en .
+
+:NAF_949 a owl:Class ;
+    rdfs:subClassOf :NAF_94 ;
+    rdfs:label "NAF groupe 94.9"@fr, "NAF group 94.9"@en .
+
+:NAF_9411 a owl:Class ;
+    rdfs:subClassOf :NAF_941 ;
+    rdfs:label "NAF classe 94.11"@fr, "NAF class 94.11"@en .
+
+:NAF_9412 a owl:Class ;
+    rdfs:subClassOf :NAF_941 ;
+    rdfs:label "NAF classe 94.12"@fr, "NAF class 94.12"@en .
+
+:NAF_9499 a owl:Class ;
+    rdfs:subClassOf :NAF_949 ;
+    rdfs:label "NAF classe 94.99"@fr, "NAF class 94.99"@en .
+
+:NAF_9411Z a owl:Class ;
+    rdfs:subClassOf :NAF_9411 ;
+    rdfs:label "NAF sous-classe 94.11Z"@fr, "NAF subclass 94.11Z"@en .
+
+:NAF_9412Z a owl:Class ;
+    rdfs:subClassOf :NAF_9412 ;
+    rdfs:label "NAF sous-classe 94.12Z"@fr, "NAF subclass 94.12Z"@en .
+
+:NAF_9499Z a owl:Class ;
+    rdfs:subClassOf :NAF_9499 ;
+    rdfs:label "NAF sous-classe 94.99Z"@fr, "NAF subclass 94.99Z"@en .
+
 
 # ---------------------------------------------------------------------------
 # Libellés anglais (@en)
@@ -156,8 +866,3 @@
 :identifiantHatvp rdfs:label "HATVP identifier"@en .
 :annee rdfs:label "exercise year"@en .
 :moyenDeclare rdfs:label "declared means of action"@en .
-:NAF_K rdfs:label "NAF section K"@en .
-:NAF_64 rdfs:label "NAF division 64"@en .
-:NAF_641 rdfs:label "NAF group 64.1"@en .
-:NAF_6419 rdfs:label "NAF class 64.19"@en .
-:NAF_6419Z rdfs:label "NAF subclass 64.19Z"@en .
