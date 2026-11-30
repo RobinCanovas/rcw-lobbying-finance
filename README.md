@@ -24,6 +24,10 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 
 Jalon 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés à 3 niveaux, rattachement transitif), graphe initial HATVP + Sirene (`graphe-initial.ttl`, environ 27 000 triplets : 432 organisations financières, 1 655 activités 2024-2025, 385 organisations typées par leur code NAF), requêtes écrites et vérifiées avec un raisonneur OWL-RL (voir `tests/`). Reste : import dans GraphDB (ruleset OWL2-RL), export du graphe inféré (`graphe.ttl`) et vérification des inférences dans le Workbench.
 
+### Périmètre du jalon 2
+
+`graphe-initial.ttl` est volontairement limité : exercices 2024 et 2025, et fiches dont le domaine d'intervention est « Banques, assurances, secteur financier » (1 655 fiches sur environ 26 000 pour les 432 organisations qui déclarent le secteur FINANCE). Le graphe complet serait trop lourd pour valider l'ontologie et les inférences ; les autres exercices seront ajoutés ensuite (le script `conversion/convertir_hatvp_finance.py` sait déjà traiter toutes les années).
+
 ## Contenu du dépôt
 
 | Chemin | Rôle |
