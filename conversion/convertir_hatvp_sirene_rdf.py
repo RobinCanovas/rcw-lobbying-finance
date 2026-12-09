@@ -1,11 +1,11 @@
 """Construit un graphe RDF commun HATVP + Sirene pour « Lobbying et finance ».
 
-Depuis le dossier contenant les fichiers :
-  py -m pip install ijson rdflib
-  py convertir_hatvp_sirene_rdf.py
+Depuis la racine du dépôt :
+  pip install -r requirements.txt
+  python conversion/convertir_hatvp_sirene_rdf.py
 
-Entrées : agora_repertoire_opendata.json et sirene_finance.csv (séparateur ;).
-Sortie  : graphe-initial.ttl
+Entrées : data/agora_repertoire_opendata.json (ou data/raw/) et data/sirene_finance.csv (séparateur ;).
+Sortie  : graphe-initial.ttl (à la racine du dépôt)
 
 Les classes et propriétés utilisées correspondent à l'ontologie de votre groupe.
 Le fichier de données généré ne remplace PAS l'ontologie créée dans Protégé.
@@ -20,11 +20,14 @@ from urllib.parse import quote
 import ijson
 from rdflib import Graph, Literal, Namespace, RDF, RDFS, XSD
 
-# Les trois fichiers doivent être dans le même dossier que ce script.
-DOSSIER = Path(__file__).resolve().parent
-JSON_HATVP = DOSSIER / "agora_repertoire_opendata.json"
-CSV_SIRENE = DOSSIER / "sirene_finance.csv"
-SORTIE = DOSSIER / "graphe-initial.ttl"
+# Les scripts sont dans conversion/, les données dans data/, le graphe produit à la racine.
+RACINE = Path(__file__).resolve().parent.parent
+DOSSIER_DATA = RACINE / "data"
+JSON_HATVP = DOSSIER_DATA / "agora_repertoire_opendata.json"
+if not JSON_HATVP.exists():  # emplacement alternatif décrit dans data/README.md
+    JSON_HATVP = DOSSIER_DATA / "raw" / "agora_repertoire_opendata.json"
+CSV_SIRENE = DOSSIER_DATA / "sirene_finance.csv"
+SORTIE = RACINE / "graphe-initial.ttl"
 ANNEES = {"2024", "2025"}
 # True : uniquement les fiches dont le domaine est explicitement financier.
 # False : toutes les fiches des organisations déclarant le secteur FINANCE.

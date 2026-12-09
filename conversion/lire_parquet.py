@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pyarrow.parquet as pq
 
 # Ouvrir le fichier Parquet
-fichier = pq.ParquetFile("sirene.parquet")
+fichier = pq.ParquetFile(Path(__file__).resolve().parent.parent / "data" / "sirene.parquet")
 
 # Afficher le nombre de lignes
 print("Nombre de lignes :", fichier.metadata.num_rows)

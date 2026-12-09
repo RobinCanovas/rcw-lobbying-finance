@@ -3,12 +3,16 @@ import pandas as pd
 import pyarrow.parquet as pq
 import ijson
 import os
+from pathlib import Path
+
+# Les données sont dans data/ (ce script est dans conversion/).
+DATA = Path(__file__).resolve().parent.parent / "data"
 
 # ÉTAPE A : récupérer les SIREN financiers dans HATVP
 
 sirens_finance = set()
 
-with open("agora_repertoire_opendata.json", "rb") as fichier:
+with open(DATA / "agora_repertoire_opendata.json", "rb") as fichier:
     for org in ijson.items(fichier, "publications.item"):
 
         secteurs = (org.get("activites") or {}).get(
@@ -35,11 +39,11 @@ colonnes = [
     "etatAdministratifUniteLegale"
 ]
 
-parquet = pq.ParquetFile("sirene.parquet")
+parquet = pq.ParquetFile(DATA / "sirene.parquet")
 
 nombre = 0
 
-with open("sirene_finance.csv", "w", encoding="utf-8-sig", newline="") as sortie:
+with open(DATA / "sirene_finance.csv", "w", encoding="utf-8-sig", newline="") as sortie:
 
     sortie.write(";".join(colonnes) + "\n")
 
@@ -63,5 +67,5 @@ with open("sirene_finance.csv", "w", encoding="utf-8-sig", newline="") as sortie
         nombre += len(selection)
 
 print("Lignes retrouvées dans Sirene :", nombre)
-print("CSV créé :", os.path.abspath("sirene_finance.csv"))
-print("Le fichier existe :", os.path.exists("sirene_finance.csv"))
+print("CSV créé :", os.path.abspath(DATA / "sirene_finance.csv"))
+print("Le fichier existe :", os.path.exists(DATA / "sirene_finance.csv"))
