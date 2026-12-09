@@ -9,3 +9,10 @@ __pycache__/
 .DS_Store
 /data/sirene.parquet
 /data/agora_repertoire_opendata.json
+*.nav
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
