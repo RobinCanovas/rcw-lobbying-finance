@@ -18,7 +18,7 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 | Étape | État |
 |---|---|
 | Jalon 1 : fiche projet | rendue (`docs/fiche-projet-jalon1.pdf`) |
-| Jalon 2 : ontologie, conversion RDF, GraphDB, requêtes (a) et (b) | en cours |
+| Jalon 2 : ontologie, conversion RDF, GraphDB, requêtes (a) et (b) | en cours, présentation dans `docs/presentation-jalon2.pdf` |
 | Jalon 3 : Wikidata, requête (c) | à venir |
 | Application web | à venir |
 
