@@ -1,0 +1,319 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{array,booktabs,graphicx,xcolor,tikz}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{ink}{HTML}{191919}
+\definecolor{soft}{HTML}{666666}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{block title}{bg=accent!14,fg=accent}
+\setbeamercolor{block body}{bg=accent!5,fg=ink}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamerfont{block title}{series=\bfseries,size=\normalsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{soft}Lobbying et finance --- jalon 2 \quad \insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{Lobbying et finance :\\qui cherche à influencer les décisions publiques ?}
+\subtitle{Jalon 2 : ontologie, graphe RDF et inférences}
+\author{Nicolas Langlois, Robin Canovas}
+\institute{IUT d'Orsay, BUT3 Informatique, 2026-2027}
+\date{Décembre 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Le projet en une page}
+  \small
+  \textbf{Question.} Quelles banques, assurances et fédérations financières déclarent faire du lobbying, auprès de quels ministères et de quels responsables publics, et sur quels types de décisions ?
+
+  \medskip
+  \textbf{Public visé.} « Marc », 42 ans, qui n'est pas spécialiste : le résultat doit se lire sans connaître le répertoire HATVP.
+
+  \medskip
+  \textbf{Trois types de questions de compétence.}
+  \begin{itemize}
+    \item (a) réponse directe dans les données : Q1 (ministères, responsables, décisions visés par une banque) ;
+    \item (b) réponse complète seulement grâce à l'inférence : Q2 (fédérations directes et indirectes), Q3 (organisations de la finance selon la NAF), Q5 (responsables nationaux ou locaux) ;
+    \item (c) croisement avec Wikidata : Q4, prévu au jalon 3.
+  \end{itemize}
+  \begin{block}{Où nous en sommes}
+    Ontologie, graphe RDF initial, raisonnement vérifié et requêtes (a) et (b) qui fonctionnent. Il reste l'import dans GraphDB.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Les sources de données}
+  \small
+  \begin{tabular}{@{}L{3.2cm}L{9.6cm}@{}}
+    \toprule
+    \textbf{Source} & \textbf{Ce que nous en prenons}\\
+    \midrule
+    Répertoire HATVP & 4\,123 organisations, environ 113\,500 activités déclarées (exercices 2018 à 2026). Nous gardons les 432 organisations qui déclarent le secteur \code{FINANCE} (25\,988 activités au total).\\
+    Sirene (INSEE) & le code d'activité (NAF) de chaque unité légale, retrouvé grâce au SIREN.\\
+    NAF rév. 2 (INSEE) & la hiérarchie des codes : section, division, groupe, classe, sous-classe.\\
+    Wikidata & effectif, date de création, logo : jalon 3.\\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \begin{block}{À savoir expliquer}
+    \begin{itemize}
+      \item « Finance » = secteur \emph{déclaré} \code{FINANCE} ; \code{FINANCES} désigne les finances publiques : c'est un piège.
+      \item Le SIREN est la clé commune : 92\,\% des organisations du répertoire en ont un.
+      \item Données déclaratives : on voit qui a déclaré quoi, pas l'influence réelle.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{Le graphe initial : un périmètre volontairement limité}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \textbf{Ce qu'il contient}
+    \begin{itemize}
+      \item 919 organisations : 432 du secteur finance et 487 organisations auxquelles elles sont affiliées ;
+      \item 1\,655 activités de lobbying, chacune avec une action ;
+      \item 385 organisations rattachées à un code NAF ;
+      \item 1\,019 affiliations déclarées ;
+      \item 27\,202 triplets (28\,040 avec l'ontologie).
+    \end{itemize}
+    \column{0.44\textwidth}
+    \textbf{Le filtre}
+    \begin{itemize}
+      \item exercices 2024 et 2025 ;
+      \item activités dont le domaine d'intervention est « Banques, assurances, secteur financier » ;
+      \item environ 6\,\% des 25\,988 activités.
+    \end{itemize}
+  \end{columns}
+
+  \medskip
+  \begin{block}{Pourquoi limiter ?}
+    Le graphe complet est trop lourd pour valider l'ontologie et les inférences au jalon 2. Les autres exercices seront ajoutés ensuite : le script sait déjà les traiter.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{L'ontologie}
+  \centering
+  \includegraphics[width=\textwidth]{img/schema-diapo.png}
+
+  \smallskip
+  \begin{flushleft}\small
+  \begin{itemize}
+    \item 8 classes métier et 175 classes NAF emboîtées (de la sous-classe \code{NAF\_6419Z} à la section \code{NAF\_K}).
+    \item 14 propriétés d'objet et 5 propriétés de données, avec domaines, étendues et libellés en français et en anglais.
+    \item Une propriété transitive (\code{estRattacheA}) et des hiérarchies de propriétés sur trois niveaux.
+    \item Cohérence vérifiée avec HermiT.
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}{Nos choix de modélisation}
+  \footnotesize
+  \begin{tabular}{@{}L{4.1cm}L{8.7cm}@{}}
+    \toprule
+    \textbf{Choix} & \textbf{Pourquoi}\\
+    \midrule
+    \code{estAffiliéÀ} sous-propriété de \code{estRattacheA}, qui est transitive & Deux inférences successives : chaque affiliation déclarée devient un rattachement, puis la chaîne banque, fédération, confédération se referme.\\
+    \addlinespace
+    Propriétés de responsables sur trois niveaux (\code{viseGouvernement} puis national, puis \code{viseCategorieResponsable}) & Répondre à « national ou local ? » sans que les données le disent : c'est le raisonneur qui classe.\\
+    \addlinespace
+    Chaîne de classes NAF, de \code{NAF\_6419Z} à \code{NAF\_K} & Une organisation de code 6419Z est aussi de la division 64 et de la section K, sans que la section soit écrite dans les données.\\
+    \addlinespace
+    Année en \code{xsd:integer} & HermiT, le raisonneur de Protégé, n'accepte pas \code{xsd:gYear}, qui n'est pas dans la liste des types de données d'OWL 2.\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}{La conversion en RDF}
+  \centering
+  \vspace{3mm}
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=7mm,
+      box/.style={draw=accent,fill=accent!6,rounded corners=3pt,align=center,minimum height=1.1cm,inner sep=5pt,font=\small},
+      arr/.style={-{Stealth},thick,color=accent}]
+    \node[box] (json) {JSON HATVP\\(data.gouv.fr)};
+    \node[box,below=4mm of json] (pq) {Parquet Sirene\\$\rightarrow$ CSV des SIREN financiers};
+    \node[box,anchor=west] (py) at ($(json.east)!0.5!(pq.east)+(16mm,0)$) {Script Python\\(rdflib)};
+    \node[box,right=12mm of py] (ttl) {\code{graphe-initial.ttl}};
+    \node[box,right=12mm of ttl] (gdb) {GraphDB\\ruleset OWL2-RL};
+    \draw[arr] (json.east) -- (py.west);
+    \draw[arr] (pq.east) -- (py.west);
+    \draw[arr] (py) -- (ttl);
+    \draw[arr] (ttl) -- (gdb);
+  \end{tikzpicture}}
+
+  \smallskip
+  \begin{flushleft}
+    \begin{block}{Ce que fait le script, à savoir expliquer}
+      \footnotesize
+      \begin{itemize}
+        \item lecture du JSON en flux (\code{ijson}), car le fichier fait 136\,Mo ;
+        \item filtre sur le secteur \code{FINANCE}, les exercices 2024 et 2025 et le domaine financier ;
+        \item liste fermée de ministères pour découper le texte « ministères visés » ;
+        \item affiliations suivies sur deux niveaux ;
+        \item code NAF de Sirene normalisé puis rattaché à la classe correspondante.
+      \end{itemize}
+      Le script est rejouable : même entrée, même graphe. Aucune donnée n'est convertie à la main ni par un modèle de langage.
+    \end{block}
+  \end{flushleft}
+\end{frame}
+
+% ---------------------------------------------------------------- 8
+\begin{frame}{Ce que le raisonneur ajoute}
+  \centering
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & \textbf{Sans inférence} & \textbf{Avec OWL-RL}\\
+    \midrule
+    Triplets (ontologie et données) & 28\,040 & 50\,582\\
+    Relations entre organisations & 1\,019 affiliations & 2\,271 rattachements\\
+    Organisations de la section K & 0 & 117\\
+    Actions nationales / locales & 0 / 0 & 1\,308 / 53\\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \begin{flushleft}
+    \begin{block}{À savoir expliquer}
+      \small
+      \begin{itemize}
+        \item Les tests ont tourné avec une bibliothèque OWL-RL en attendant GraphDB : c'est le même profil OWL 2 RL que le ruleset de GraphDB.
+        \item Un cycle déclaré (A affiliée à B, B affiliée à A) crée des rattachements d'une organisation à elle-même : nos requêtes les écartent.
+      \end{itemize}
+    \end{block}
+  \end{flushleft}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\begin{frame}{Q1 (type a) : que vise une banque ? Exemple BNP Paribas}
+  \small
+  Réponse lue directement dans les données, sans inférence : 8 actions déclarées en 2024 et 2025.
+
+  \medskip
+  \begin{tabular}{@{}L{6.4cm}r@{\hspace{0.8cm}}L{5.2cm}r@{}}
+    \toprule
+    \textbf{Catégorie de responsable} & & \textbf{Ministère} & \\
+    \midrule
+    Parlementaires et collaborateurs & 7 & Économie et finances & 2\\
+    Gouvernement, cabinet (Économie et finances) & 2 & Environnement, énergie et mer & 1\\
+    Gouvernement, cabinet (Environnement) & 1 & \textbf{Type de décision} & \\
+    Collaborateur du Président de la République & 1 & Lois & 8\\
+    Autorité administrative indépendante & 1 & & \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \begin{block}{À savoir expliquer}
+    Une action peut viser plusieurs responsables, d'où des totaux supérieurs à 8. La requête lit la hiérarchie des propriétés avec \code{rdfs:subPropertyOf*} : elle donne le même résultat avec ou sans raisonneur.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 10
+\begin{frame}[fragile]{Q2 (type b) : par quelles fédérations, directes ou indirectes ?}
+  \small
+  \begin{verbatim}
+?banque ex:siren ?siren ;  ex:estRattacheA ?federation .
+FILTER(STR(?siren) = "662042449")   # BNP Paribas
+\end{verbatim}
+  \vspace{-0.4em}
+  \textbf{Sans inférence : 0 réponse. Avec inférence : 14 fédérations, dont 6 directes et 8 indirectes.}
+
+  \smallskip
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \textbf{Directes}\\
+    Fédération bancaire française, Paris Europlace, Association nationale des sociétés par actions, AFEP, American Chamber of Commerce, Association française des professionnels des titres.
+    \column{0.49\textwidth}
+    \textbf{Indirectes, grâce à la transitivité}\\
+    MEDEF (deux organisations de même nom), Institut Europlace de finance, Global Compact France, Institut français des administrateurs, et trois autres.
+  \end{columns}
+
+  \smallskip
+  \begin{block}{À retenir}
+    Aucune de ces 8 relations indirectes n'est écrite dans les données : elles viennent uniquement de la transitivité.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 11
+\begin{frame}{Q3 (type b) : quelles organisations relèvent de la finance ?}
+  \centering
+  \includegraphics[width=0.78\textwidth]{img/naf-divisions.png}
+
+  \smallskip
+  \begin{flushleft}
+    {\small Seules 117 des 385 organisations retrouvées dans Sirene (environ 30\,\%) sont en section K de la NAF. Beaucoup d'organisations qui déclarent « finance » sont des associations (division 94) ou des sièges sociaux (division 70). Le raisonneur donne ces 117 grâce à la chaîne de classes NAF.}
+  \end{flushleft}
+\end{frame}
+
+% ---------------------------------------------------------------- 12
+\begin{frame}{Q5 (type b) : responsables nationaux ou locaux ?}
+  \small
+  Parmi les 1\,655 actions : \textbf{1\,308 visent des responsables nationaux et 53 des responsables locaux.} Sans inférence, aucune ligne.
+
+  \medskip
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Type de décision} & \textbf{National} & \textbf{Local}\\
+    \midrule
+    Lois, y compris constitutionnelles & 981 & 15\\
+    Actes réglementaires & 314 & 3\\
+    Autres décisions publiques & 303 & 42\\
+    Ordonnances de l'article 38 & 34 & 1\\
+    Décisions d'espèce & 21 & --\\
+    Marchés publics, contrats de concession & 3 & --\\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \begin{block}{Limites à connaître}
+    Pour l'instant « national » ne couvre que le Gouvernement et le Parlement : les agents de l'État, les emplois à la décision du Gouvernement, la présidence de la République et les autorités indépendantes ne sont ni nationaux ni locaux. Nous les ajoutons comme sous-propriétés.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 13
+\begin{frame}{Limites et choix assumés}
+  \begin{itemize}
+    \item \textbf{Périmètre} : 2024 et 2025, domaine financier seulement. Le graphe complet viendra ensuite.
+    \item \textbf{Déclaratif} : le répertoire dit qui a déclaré quoi, pas qui a vraiment influencé.
+    \item \textbf{Catégories de responsables} : 133 libellés, car la catégorie et les ministères sont collés dans un même texte. Un découpage en 9 catégories serait plus lisible pour Marc.
+    \item \textbf{Ministères} : la liste fermée reprend la nomenclature de 2016-2017 utilisée dans le répertoire.
+    \item \textbf{Doublons} : deux organisations peuvent porter le même nom avec deux SIREN.
+    \item \textbf{Adresse des ressources} : \code{example.org} sert d'espace de noms provisoire.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 14
+\begin{frame}{La suite}
+  \begin{enumerate}
+    \item Ajouter les sous-propriétés de Q5 dans Protégé, relancer HermiT, régénérer le graphe.
+    \item Installer GraphDB (licence gratuite), créer un dépôt avec le ruleset OWL2-RL, importer \code{ontologie.ttl} puis \code{graphe-initial.ttl}.
+    \item Exécuter les requêtes avec et sans inférence, faire des captures, exporter le graphe inféré en \code{graphe.ttl}.
+    \item Jalon 3 : Wikidata (effectif, date de création, logo) pour la question Q4, puis l'application web pour Marc.
+  \end{enumerate}
+
+  \medskip
+  Dépôt public : \texttt{github.com/RobinCanovas/rcw-lobbying-finance}
+\end{frame}
+
+\end{document}
