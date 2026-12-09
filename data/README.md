@@ -1,6 +1,6 @@
 # Données d'origine
 
-Les fichiers bruts ne sont pas versionnés (le JSON HATVP fait environ 136 Mo, au-delà de la limite de 100 Mo de GitHub). Pour les reproduire, placer les fichiers dans `data/` (scripts de `data/`) ou dans `data/raw/` (script de `conversion/`).
+Les fichiers bruts ne sont pas versionnés (le JSON HATVP fait environ 136 Mo, au-delà de la limite de 100 Mo de GitHub). Pour les reproduire, placer les fichiers dans `data/` (ou `data/raw/` pour le JSON) ; les scripts sont dans `conversion/`.
 
 ## Répertoire des représentants d'intérêts (HATVP)
 
@@ -18,7 +18,7 @@ Les fichiers bruts ne sont pas versionnés (le JSON HATVP fait environ 136 Mo, a
 - Page du jeu de données : https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret
 - Fichier utile : le stock des unités légales (Parquet), à enregistrer sous le nom `sirene.parquet` dans `data/`
 - Colonnes utilisées : `siren`, `denominationUniteLegale`, `activitePrincipaleUniteLegale`, `nomenclatureActivitePrincipaleUniteLegale`, `etatAdministratifUniteLegale`
-- `data/sirene_finance.csv` en est un extrait : les 385 unités légales dont le SIREN figure parmi les organisations HATVP du secteur FINANCE (produit par `convertir_parquet_csv.py`)
+- `data/sirene_finance.csv` en est un extrait : les 385 unités légales dont le SIREN figure parmi les organisations HATVP du secteur FINANCE (produit par `conversion/convertir_parquet_csv.py`)
 - Licence : Licence Ouverte 2.0 (Etalab)
 
 ## Nomenclature d'activités française, NAF rév. 2 (INSEE) — à venir

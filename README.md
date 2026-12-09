@@ -32,15 +32,16 @@ Jalon 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés 
 
 | Chemin | Rôle |
 |---|---|
-| `ontologie.ttl` | ontologie (classes, propriétés, libellés `@fr` et `@en`) |
+| `ontologie.ttl` | ontologie (classes, propriétés, libellés `@fr` et `@en`), sans instances |
 | `graphe-initial.ttl` | données RDF avant inférence (HATVP + codes NAF de Sirene) |
-| `data/convertir_hatvp_sirene_rdf.py` | script qui produit `graphe-initial.ttl` (HATVP + Sirene, exercices 2024-2025) |
-| `data/convertir_parquet_csv.py`, `data/lire_parquet.py` | extraction des unités légales financières du Parquet Sirene vers `data/sirene_finance.csv` |
+| `graphe.ttl` | graphe après inférence, exporté depuis GraphDB (à venir) |
+| `conversion/convertir_hatvp_sirene_rdf.py` | script qui produit `graphe-initial.ttl` (HATVP + Sirene, exercices 2024-2025) |
+| `conversion/convertir_parquet_csv.py`, `conversion/lire_parquet.py` | extraction des unités légales financières du Parquet Sirene vers `data/sirene_finance.csv` |
 | `conversion/convertir_hatvp_finance.py` | version complète côté HATVP (tous les exercices, chaîne d'affiliations entière, sans Sirene) |
+| `data/` | sources (voir `data/README.md`) et extrait `sirene_finance.csv` ; les fichiers bruts ne sont pas versionnés |
 | `requetes/` | requêtes SPARQL `.rq` commentées (`q2_affiliations.rq`, `q3_naf.rq`, `q5_categories.rq` : variantes courtes) |
 | `tests/` | instances de test et vérification des inférences (HermiT, OWL-RL) |
-| `data/` | description des sources (les fichiers bruts ne sont pas versionnés) |
-| `docs/` | fiche projet du jalon 1, schéma de l'ontologie |
+| `docs/` | fiche du jalon 1, schéma de l'ontologie, présentation du jalon 2 |
 
 ## Questions de compétence
 
@@ -62,16 +63,15 @@ source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-1. Télécharger le JSON HATVP et le Parquet Sirene (voir `data/README.md`).
-2. Reproduire `graphe-initial.ttl` : placer `agora_repertoire_opendata.json` et `sirene.parquet` dans `data/`, puis, depuis `data/` :
+1. Télécharger le JSON HATVP et le Parquet Sirene (voir `data/README.md`) et les placer dans `data/` (`agora_repertoire_opendata.json`, `sirene.parquet`).
+2. Reproduire `graphe-initial.ttl`, depuis la racine du dépôt :
    ```bash
-   cd data
-   python convertir_parquet_csv.py          # produit sirene_finance.csv (déjà versionné)
-   python convertir_hatvp_sirene_rdf.py     # produit graphe-initial.ttl
+   python conversion/convertir_parquet_csv.py        # produit data/sirene_finance.csv (déjà versionné)
+   python conversion/convertir_hatvp_sirene_rdf.py   # produit graphe-initial.ttl
    ```
-   Autre conversion, complète côté HATVP (environ 1 minute, 397 000 triplets), avec le JSON dans `data/raw/` :
+   Autre conversion, complète côté HATVP (environ 1 minute, 397 000 triplets) :
    ```bash
-   python conversion/convertir_hatvp_finance.py data/raw/agora_repertoire_opendata.json --sortie out/graphe-hatvp-finance.ttl
+   python conversion/convertir_hatvp_finance.py data/agora_repertoire_opendata.json --sortie out/graphe-hatvp-finance.ttl
    ```
    Options : `--annees 2024 2025` pour restreindre les exercices, `--max-organisations 60` pour un essai rapide.
 3. Vérifier l'ontologie et les inférences (HermiT et OWL-RL) :
