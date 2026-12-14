@@ -10,6 +10,7 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 
 **In English.** The French HATVP register lists organisations that lobby public officials. We convert the finance-sector part (432 organisations, about 26 000 declared activities) to RDF with a replayable Python script, model it with an OWL ontology (multi-level class and property hierarchies, a transitive affiliation property, a NAF activity-code chain), and use an OWL2-RL reasoner in GraphDB so that questions such as "which federations represent this bank, directly or indirectly?" are only fully answered thanks to inference. The data is declarative: the graph shows who declared what, not actual influence.
 
+- Dépôt du projet : https://github.com/RobinCanovas/rcw-lobbying-finance
 - Lien du dépôt de l'application web : à compléter
 - Adresse publique du site : à compléter
 
@@ -27,6 +28,19 @@ Jalon 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés 
 ### Périmètre du jalon 2
 
 `graphe-initial.ttl` est volontairement limité : exercices 2024 et 2025, et fiches dont le domaine d'intervention est « Banques, assurances, secteur financier » (1 655 fiches sur environ 26 000 pour les 432 organisations qui déclarent le secteur FINANCE). Le graphe complet serait trop lourd pour valider l'ontologie et les inférences ; les autres exercices seront ajoutés ensuite (le script `conversion/convertir_hatvp_finance.py` sait déjà traiter toutes les années).
+
+## Livrables du jalon 2
+
+| Livrable | Fichier | État |
+|---|---|---|
+| Ontologie, sans instances | `ontologie.ttl` | fait |
+| Données converties avant inférence | `graphe-initial.ttl` | fait |
+| Données après inférence (export GraphDB) | `graphe.ttl` | à faire (GraphDB) |
+| Scripts de conversion rejouables | `conversion/` | fait |
+| Données sources | `data/` | fait (fichiers bruts non versionnés, voir `data/README.md`) |
+| Requêtes commentées, types (a) et (b) | `requetes/` | fait |
+| Présentation | `docs/presentation-jalon2.pdf` | fait, à compléter avec les captures GraphDB |
+| README (lien du dépôt, installation, reproduction GraphDB) | `README.md` | fait |
 
 ## Contenu du dépôt
 
