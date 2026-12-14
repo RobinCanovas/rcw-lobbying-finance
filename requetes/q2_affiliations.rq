@@ -1,7 +1,18 @@
 PREFIX ex: <https://example.org/rcw/lobbying/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-# Q2 : rattachements non declares directement, obtenus par sous-propriete et transitivite
+# Q2 (variante courte) : rattachements obtenus uniquement par inférence.
+# Liste les organisations rattachées à une autre sans que ce rattachement soit
+# une affiliation déclarée à la HATVP (ex:estAffiliéÀ).
+# Pourquoi il faut un raisonneur : ex:estRattacheA n'est jamais écrite dans les données.
+#   - ex:estAffiliéÀ est une sous-propriété de ex:estRattacheA : chaque affiliation
+#     déclarée devient un rattachement ;
+#   - ex:estRattacheA est transitive : banque -> fédération -> confédération donne
+#     aussi banque -> confédération (c'est ce que cette requête fait apparaître).
+# Sans inférence : 0 ligne. Avec OWL2-RL : des rattachements indirects (LIMIT 20 ici).
+# FILTER(?organisation != ?affiliation) écarte les auto-rattachements que créent
+# les cycles déclarés dans le répertoire (A affiliée à B et B affiliée à A).
+# Version détaillée pour une banque donnée : q2_federations_directes_indirectes.rq
 SELECT DISTINCT ?organisation ?nom ?affiliation ?nomAffiliation WHERE {
   ?organisation ex:estRattacheA ?affiliation .
   FILTER(?organisation != ?affiliation)

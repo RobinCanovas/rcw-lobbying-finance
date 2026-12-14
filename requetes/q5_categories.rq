@@ -1,6 +1,14 @@
 PREFIX ex: <https://example.org/rcw/lobbying/>
 
-# Q5 : regroupement national/local par subPropertyOf
+# Q5 (variante courte) : combien d'actions de représentation visent des
+# responsables nationaux, et combien des responsables locaux ?
+# Les données utilisent des propriétés précises (ex:viseGouvernement,
+# ex:viseParlementaire, ex:viseCollectivité). L'ontologie les range sous
+# ex:viseResponsableNational ou ex:viseResponsableLocal (rdfs:subPropertyOf) :
+# c'est le raisonneur qui permet de les regrouper.
+# Sans inférence : aucune ligne. Avec OWL2-RL : une ligne par catégorie.
+# Une action qui vise les deux niveaux est comptée dans chacun.
+# Version par type de décision : q5_nationaux_ou_locaux.rq
 SELECT ?categorie (COUNT(DISTINCT ?action) AS ?nombreActions) WHERE {
   VALUES (?propriete ?categorie) {
     (ex:viseResponsableNational "National")

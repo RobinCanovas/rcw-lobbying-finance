@@ -1,6 +1,14 @@
 PREFIX ex: <https://example.org/rcw/lobbying/>
 
-# Q3 : organisations classifiees en finance par la hierarchie des classes NAF Rev. 2
+# Q3 (variante courte) : combien d'organisations relèvent de la section K de la
+# NAF (activités financières et d'assurance) ?
+# Les données ne portent que le code le plus précis de chaque organisation, par
+# exemple ex:NAF_6419Z (banques). La chaîne rdfs:subClassOf de l'ontologie
+# (NAF_6419Z < NAF_6419 < NAF_641 < NAF_64 < NAF_K) fait de cette organisation une
+# instance de ex:NAF_K : seul le raisonneur l'écrit.
+# Sans inférence : le total vaut 0. Avec OWL2-RL : 117 sur le graphe initial
+# (385 organisations typées par leur code NAF).
+# Version qui liste les organisations : q3_organisations_finance.rq
 SELECT (COUNT(DISTINCT ?organisation) AS ?total) WHERE {
   ?organisation a ex:NAF_K .
 }
