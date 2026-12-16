@@ -11,8 +11,7 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 **In English.** The French HATVP register lists organisations that lobby public officials. We convert the finance-sector part (432 organisations, about 26 000 declared activities) to RDF with a replayable Python script, model it with an OWL ontology (multi-level class and property hierarchies, a transitive affiliation property, a NAF activity-code chain), and use an OWL2-RL reasoner in GraphDB so that questions such as "which federations represent this bank, directly or indirectly?" are only fully answered thanks to inference. The data is declarative: the graph shows who declared what, not actual influence.
 
 - Dépôt du projet : https://github.com/RobinCanovas/rcw-lobbying-finance
-- Lien du dépôt de l'application web : à compléter
-- Adresse publique du site : à compléter
+- Application web (dépôt et site public) : à venir, les liens seront ajoutés à sa mise en ligne
 
 ## Avancement
 
