@@ -15,31 +15,37 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 
 ## Avancement
 
+Rendu final : lundi 11 janvier 2027 au soir, sur Moodle, en un seul fichier `.zip` de moins de 20 Mo (`outils/preparer_rendu.py` l'assemble et vérifie sa taille). L'enseignant a supprimé les jalons intermédiaires ; les étapes ci-dessous sont notre propre suivi. La soutenance a lieu après le rendu.
+
 | Étape | État |
 |---|---|
-| Jalon 1 : fiche projet | rendue (`docs/fiche-projet-jalon1.pdf`) |
-| Jalon 2 : ontologie, conversion RDF, GraphDB, requêtes (a) et (b) | en cours, présentation dans `docs/presentation-jalon2.pdf` |
-| Jalon 3 : Wikidata, requête (c) | à venir |
-| Application web | à venir |
+| 1 : fiche projet | validée par l'enseignant (`docs/fiche-projet-jalon1.pdf`) |
+| 2 : ontologie, conversion RDF, GraphDB, requêtes (a) et (b) | ontologie, conversion et requêtes faites ; import GraphDB à faire (support de suivi : `docs/presentation-jalon2.pdf`) |
+| 3 : Wikidata (liage avec taux mesuré), question Q4 de type (c) | à venir |
+| 4 : application web interrogeant le graphe en SPARQL | à venir |
 
-Jalon 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés à 3 niveaux, rattachement transitif), graphe initial HATVP + Sirene (`graphe-initial.ttl`, environ 27 000 triplets : 432 organisations financières, 1 655 activités 2024-2025, 385 organisations typées par leur code NAF), requêtes écrites et vérifiées avec un raisonneur OWL-RL (voir `tests/`). Reste : import dans GraphDB (ruleset OWL2-RL), export du graphe inféré (`graphe.ttl`) et vérification des inférences dans le Workbench.
+Étape 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés à 3 niveaux, rattachement transitif), graphe initial HATVP + Sirene (`graphe-initial.ttl`, environ 27 000 triplets : 432 organisations financières, 1 655 activités 2024-2025, 385 organisations typées par leur code NAF), requêtes écrites et vérifiées avec un raisonneur OWL-RL (voir `tests/`). Reste : import dans GraphDB (ruleset OWL2-RL) et vérification des inférences dans le Workbench ; rien n'a encore été exécuté dans une vraie instance GraphDB.
 
-### Périmètre du jalon 2
+### Périmètre du graphe initial
 
 `graphe-initial.ttl` est volontairement limité : exercices 2024 et 2025, et fiches dont le domaine d'intervention est « Banques, assurances, secteur financier » (1 655 fiches sur environ 26 000 pour les 432 organisations qui déclarent le secteur FINANCE). Le graphe complet serait trop lourd pour valider l'ontologie et les inférences ; les autres exercices seront ajoutés ensuite (le script `conversion/convertir_hatvp_finance.py` sait déjà traiter toutes les années).
 
-## Livrables du jalon 2
+## Livrables du rendu final
+
+Les huit éléments demandés par le sujet (partie E) et leur état :
 
 | Livrable | Fichier | État |
 |---|---|---|
-| Ontologie, sans instances | `ontologie.ttl` | fait |
-| Données converties avant inférence | `graphe-initial.ttl` | fait |
-| Données après inférence (export GraphDB) | `graphe.ttl` | à faire (GraphDB) |
-| Scripts de conversion rejouables | `conversion/` | fait |
-| Données sources | `data/` | fait (fichiers bruts non versionnés, voir `data/README.md`) |
-| Requêtes commentées, types (a) et (b) | `requetes/` | fait |
-| Présentation | `docs/presentation-jalon2.pdf` | fait, à compléter avec les captures GraphDB |
-| README (lien du dépôt, installation, reproduction GraphDB) | `README.md` | fait |
+| Données d'origine et description des modifications | `data/` | fait (fichiers bruts non versionnés, voir `data/README.md`) |
+| Ontologie exportée de Protégé, sans instances | `ontologie.ttl` | fait |
+| Preuve de conversion, rejouable | `conversion/` | fait |
+| Graphe produit par la conversion, avant enrichissement | `graphe-initial.ttl` | fait |
+| Graphe complet, après liage avec Wikidata | `graphe.ttl` | à venir (étape 3) |
+| Requêtes commentées (questions de compétence, enrichissement) | `requetes/` | Q1, Q2, Q3 et Q5 faites ; liage Wikidata et Q4 à venir |
+| README (lien du dépôt, installation, reproduction GraphDB) | `README.md` | fait, mais la reproduction GraphDB n'est pas encore testée |
+| Slides de présentation de la fiche projet | `docs/` | à faire : public, besoin, questions de compétence, données, option Wikidata |
+
+Document en plus : l'export GraphDB avec inférences, `graphe-infere.ttl`, sera ajouté après l'import dans GraphDB pour garder une trace des triplets inférés (il ne remplace pas `graphe.ttl`).
 
 ## Contenu du dépôt
 
@@ -47,13 +53,15 @@ Jalon 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés 
 |---|---|
 | `ontologie.ttl` | ontologie (classes, propriétés, libellés `@fr` et `@en`), sans instances |
 | `graphe-initial.ttl` | données RDF avant inférence (HATVP + codes NAF de Sirene) |
-| `graphe.ttl` | graphe après inférence, exporté depuis GraphDB (à venir) |
+| `graphe.ttl` | graphe complet après liage avec Wikidata (à venir) |
+| `conversion/README.md` | explication pas à pas de la conversion : étapes, exemple, choix et limites |
 | `conversion/convertir_hatvp_sirene_rdf.py` | script qui produit `graphe-initial.ttl` (HATVP + Sirene, exercices 2024-2025) |
 | `conversion/convertir_parquet_csv.py`, `conversion/lire_parquet.py` | extraction des unités légales financières du Parquet Sirene vers `data/sirene_finance.csv` |
 | `conversion/convertir_hatvp_finance.py` | version complète côté HATVP (tous les exercices, chaîne d'affiliations entière, sans Sirene) |
 | `data/` | sources (voir `data/README.md`) et extrait `sirene_finance.csv` ; les fichiers bruts ne sont pas versionnés |
 | `requetes/` | requêtes SPARQL `.rq` commentées (`q2_affiliations.rq`, `q3_naf.rq`, `q5_categories.rq` : variantes courtes) |
 | `tests/` | instances de test et vérification des inférences (HermiT, OWL-RL) |
+| `outils/preparer_rendu.py` | assemble le `.zip` du rendu Moodle et vérifie sa taille (moins de 20 Mo) et ses livrables |
 | `docs/` | fiche du jalon 1, schéma de l'ontologie, présentation du jalon 2 |
 
 ## Questions de compétence
@@ -96,7 +104,7 @@ pip install -r requirements.txt
 
 ## Reproduire le dépôt GraphDB
 
-1. Installer GraphDB (https://www.ontotext.com/products/graphdb/) et ouvrir le Workbench. À partir de la version 11, même l'édition Free demande un fichier de licence gratuit, à demander sur le site de l'éditeur ; les versions 10.x en édition Free n'en demandent pas.
+1. Installer GraphDB (https://www.ontotext.com/products/graphdb/) et ouvrir le Workbench. À partir de la version 11, même l'édition Free demande un fichier de licence gratuit, à demander sur le site de l'éditeur. D'après l'éditeur, GraphDB 10 démarre en mode Free sans licence ; à confirmer lors de l'installation.
 2. Setup > Repositories > Create new repository > GraphDB repository, ruleset **OWL2-RL**.
 3. Import > Upload RDF files : importer `ontologie.ttl`, puis `graphe-initial.ttl`.
 4. SPARQL : exécuter les requêtes du dossier `requetes/`. Pour voir uniquement les triplets déclarés (sans inférence), ajouter `FROM <http://www.ontotext.com/explicit>`.
