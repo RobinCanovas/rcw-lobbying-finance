@@ -11,7 +11,7 @@ Quelles banques, assurances et fédérations financières déclarent faire du lo
 **In English.** The French HATVP register lists organisations that lobby public officials. We convert the finance-sector part (432 organisations, about 26 000 declared activities) to RDF with a replayable Python script, model it with an OWL ontology (multi-level class and property hierarchies, a transitive affiliation property, a NAF activity-code chain), and use an OWL2-RL reasoner in GraphDB so that questions such as "which federations represent this bank, directly or indirectly?" are only fully answered thanks to inference. The data is declarative: the graph shows who declared what, not actual influence.
 
 - Dépôt du projet : https://github.com/RobinCanovas/rcw-lobbying-finance
-- Application web (dépôt et site public) : à venir, les liens seront ajoutés à sa mise en ligne
+- Application web : dossier `site/` (démonstration sur des instantanés du graphe, voir `site/README.md`) ; mise en ligne publique à venir, le lien sera ajouté
 
 ## Avancement
 
@@ -22,7 +22,7 @@ Rendu final : lundi 11 janvier 2027 au soir, sur Moodle, en un seul fichier `.zi
 | 1 : fiche projet | validée par l'enseignant (`docs/fiche-projet-jalon1.pdf`) |
 | 2 : ontologie, conversion RDF, GraphDB, requêtes (a) et (b) | ontologie, conversion et requêtes faites ; import GraphDB à faire (support de suivi : `docs/presentation-jalon2.pdf`) |
 | 3 : Wikidata (liage avec taux mesuré), question Q4 de type (c) | à venir |
-| 4 : application web interrogeant le graphe en SPARQL | à venir |
+| 4 : application web interrogeant le graphe en SPARQL | démonstration faite (`site/`, résultats en instantanés) ; interrogation SPARQL en direct à venir |
 
 Étape 2 : ontologie (`ontologie.ttl`, 175 classes NAF emboîtées, propriétés à 3 niveaux, rattachement transitif), graphe initial HATVP + Sirene (`graphe-initial.ttl`, environ 27 000 triplets : 432 organisations financières, 1 655 activités 2024-2025, 385 organisations typées par leur code NAF), requêtes écrites et vérifiées avec un raisonneur OWL-RL (voir `tests/`). Reste : import dans GraphDB (ruleset OWL2-RL) et vérification des inférences dans le Workbench ; rien n'a encore été exécuté dans une vraie instance GraphDB.
 
@@ -61,6 +61,7 @@ Document en plus : l'export GraphDB avec inférences, `graphe-infere.ttl`, sera 
 | `data/` | sources (voir `data/README.md`) et extrait `sirene_finance.csv` ; les fichiers bruts ne sont pas versionnés |
 | `requetes/` | requêtes SPARQL `.rq` commentées (`q2_affiliations.rq`, `q3_naf.rq`, `q5_categories.rq` : variantes courtes) |
 | `tests/` | instances de test et vérification des inférences (HermiT, OWL-RL) |
+| `site/` | application web (HTML, CSS, JavaScript sans framework) et script qui exporte les instantanés qu'elle lit ; voir `site/README.md` |
 | `outils/preparer_rendu.py` | assemble le `.zip` du rendu Moodle et vérifie sa taille (moins de 20 Mo) et ses livrables |
 | `docs/` | fiche du jalon 1, schéma de l'ontologie, présentation du jalon 2 |
 
@@ -101,6 +102,14 @@ pip install -r requirements.txt
    python tests/tester_requetes.py         # requêtes sur les instances de test, sans puis avec inférence
    python tests/tester_graphe_initial.py   # requêtes sur le graphe réel, sans puis avec inférence
    ```
+
+## Lancer le site (démonstration)
+
+```bash
+python -m http.server -d site
+```
+
+Puis ouvrir http://localhost:8000. Le site lit des instantanés calculés sur le graphe (`site/data/`) ; il n'interroge pas encore GraphDB en direct. Détails, principes d'interface et limites : `site/README.md`.
 
 ## Reproduire le dépôt GraphDB
 

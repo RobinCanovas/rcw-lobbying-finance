@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lobbying et finance : à qui s'adressent les banques et les assurances ?</title>
+  <meta name="description" content="Le registre officiel des représentants d'intérêts, côté finance, posé en questions simples : qui s'adresse à quel ministère, par quelle fédération, pour quelles décisions.">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230e1f3a%27/%3E%3Crect x=%277%27 y=%2718%27 width=%2718%27 height=%278%27 fill=%27%23ffe23d%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <p class="sr" id="annonce" role="status" aria-live="polite"></p>
+
+  <div class="appli">
+    <header class="bandeau">
+      <h1 class="marque"><a href="#accueil" data-lien-panneau="accueil">Lobbying &amp; finance</a></h1>
+      <a class="lien-aide" href="#aide" data-lien-panneau="aide">Aide et limites</a>
+    </header>
+
+    <nav class="rail" aria-label="Les questions">
+      <p class="rail-titre">Les questions</p>
+      <ul class="rail-liste">
+        <li class="seulement-large"><a href="#accueil" data-lien-panneau="accueil"><span class="q">Accueil</span><span class="d">Par où commencer</span></a></li>
+        <li><a href="#organisation" data-lien-panneau="organisation"><span class="q">Une organisation</span><span class="d">À qui s'adresse-t-elle ? Qui la représente ?</span></a></li>
+        <li><a href="#finance" data-lien-panneau="finance"><span class="q">La finance</span><span class="d">Quelles organisations en font partie ?</span></a></li>
+        <li><a href="#niveaux" data-lien-panneau="niveaux"><span class="q">National ou local</span><span class="d">Quelles décisions, à quel échelon ?</span></a></li>
+        <li><a href="#taille" data-lien-panneau="taille"><span class="q">Les plus grandes</span><span class="d">Bientôt, avec Wikidata</span></a></li>
+      </ul>
+      <div class="etat seulement-large" data-etat></div>
+    </nav>
+
+    <main id="contenu" tabindex="-1">
+      <p class="chargement" id="chargement" role="status">Chargement des données…</p>
+      <div class="erreur" id="erreur" role="alert" hidden></div>
+
+      <section class="panneau" id="p-accueil" data-panneau="accueil" aria-labelledby="h-accueil" hidden>
+        <header class="entete-panneau">
+          <h2 class="titre-grand" id="h-accueil">Qui cherche à influencer les décisions publiques, côté finance ?</h2>
+          <p class="chapeau">Les banques, les assureurs et leurs fédérations doivent déclarer leurs actions auprès des décideurs publics dans un registre ouvert, tenu par la HATVP. Ce site pose ce registre en quatre questions simples.</p>
+        </header>
+
+        <section class="fenetre" aria-labelledby="t-portes">
+          <header class="barre">
+            <h3 id="t-portes">Choisissez une question</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-portes">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-portes">
+            <ul class="portes" id="portes"></ul>
+          </div>
+        </section>
+
+        <div class="deux-fenetres">
+          <section class="fenetre" aria-labelledby="t-legende">
+            <header class="barre">
+              <h3 id="t-legende">Comment lire les pages</h3>
+              <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-legende">Réduire</button></div>
+            </header>
+            <div class="corps" id="c-legende">
+              <ul class="legende-signes">
+                <li><span class="echantillon"><mark>12</mark></span><span>Le surligneur jaune marque un chiffre tiré du registre.</span></li>
+                <li><span class="echantillon"><i class="trait trait-plein"></i></span><span>Un trait plein à gauche : <strong>déclaré</strong> par l'organisation elle-même.</span></li>
+                <li><span class="echantillon"><i class="trait trait-pointille"></i></span><span>Un trait bleu pointillé : <strong>déduit</strong> par l'ordinateur, jamais déclaré.</span></li>
+              </ul>
+              <p class="note">Dans chaque fenêtre, le bouton « Comment lire » explique les chiffres, et « Réduire » libère de la place.</p>
+            </div>
+          </section>
+
+          <section class="fenetre" aria-labelledby="t-savoir">
+            <header class="barre">
+              <h3 id="t-savoir">À savoir avant de commencer</h3>
+              <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-savoir">Réduire</button></div>
+            </header>
+            <div class="corps" id="c-savoir">
+              <p>Ces données sont <strong>déclaratives</strong> : le registre montre qui a déclaré quoi. Il ne mesure pas l'influence réelle et ne dit rien d'une éventuelle irrégularité.</p>
+              <p>Cette version est une démonstration : les résultats sont des instantanés du graphe de connaissances, pas encore des requêtes en direct. <a href="#aide" data-lien-panneau="aide">Toutes les limites</a></p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panneau" id="p-organisation" data-panneau="organisation" aria-labelledby="h-organisation" hidden>
+        <header class="entete-panneau">
+          <h2 class="phrase" id="h-organisation">À qui s'adresse <button class="choix" id="choix-org" type="button" aria-haspopup="dialog">…</button>&#8239;?</h2>
+          <div class="contexte">
+            <button class="bouton plein" id="changer-org" type="button" aria-haspopup="dialog">Changer d'organisation</button>
+            <p class="exemples-titre" id="exemples-titre">Essayer aussi :</p>
+            <ul class="exemples" id="exemples" aria-labelledby="exemples-titre"></ul>
+          </div>
+        </header>
+
+        <section class="fenetre" aria-labelledby="t-bref">
+          <header class="barre">
+            <h3 id="t-bref">En bref</h3>
+            <div class="barre-actions">
+              <button class="act" type="button" data-aide aria-expanded="false" aria-controls="a-bref">Comment lire</button>
+              <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-bref">Réduire</button>
+            </div>
+          </header>
+          <div class="corps" id="c-bref">
+            <div class="aide" id="a-bref" hidden>
+              <p>Ces phrases sont écrites automatiquement à partir des chiffres du graphe : rien n'est ajouté à la main. Le surligneur jaune marque chaque chiffre tiré du registre.</p>
+              <p>« Action » désigne une démarche déclarée auprès d'un décideur public : rencontre, courrier, note, participation à une consultation.</p>
+            </div>
+            <div class="resume" id="resume"></div>
+            <div class="partage">
+              <button class="bouton" id="copier-lien" type="button">Copier le lien de cette organisation</button>
+              <span class="retour" id="retour-copie" role="status"></span>
+            </div>
+          </div>
+        </section>
+
+        <div class="deux-fenetres">
+          <section class="fenetre" aria-labelledby="t-vise">
+            <header class="barre">
+              <h3 id="t-vise">Qui elle vise</h3>
+              <div class="barre-actions">
+                <button class="act" type="button" data-aide aria-expanded="false" aria-controls="a-vise">Comment lire</button>
+                <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-vise">Réduire</button>
+              </div>
+            </header>
+            <div class="corps" id="c-vise">
+              <div class="aide" id="a-vise" hidden>
+                <p>Chaque barre compte des actions de cette organisation, rapportées à son total. Une action peut viser plusieurs ministères ou plusieurs décisions : les barres ne s'additionnent donc pas.</p>
+                <p class="source">Données : requête <a href="https://github.com/RobinCanovas/rcw-lobbying-finance/blob/main/requetes/q1_ministeres_categories_decisions.rq">q1_ministeres_categories_decisions.rq</a>, sans inférence.</p>
+              </div>
+              <div id="vise"></div>
+            </div>
+          </section>
+
+          <section class="fenetre" aria-labelledby="t-represente">
+            <header class="barre">
+              <h3 id="t-represente">Qui la représente</h3>
+              <div class="barre-actions">
+                <button class="act" type="button" data-aide aria-expanded="false" aria-controls="a-represente">Comment lire</button>
+                <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-represente">Réduire</button>
+              </div>
+            </header>
+            <div class="corps" id="c-represente">
+              <div class="aide" id="a-represente" hidden>
+                <p><strong>Déclarée</strong> : l'organisation indique elle-même être membre de cette fédération.</p>
+                <p><strong>Déduite</strong> : si A est membre de B et B membre de C, alors A est rattachée à C. C'est l'ontologie (propriété transitive) qui le calcule, pas la déclaration.</p>
+                <p class="source">Données : requête <a href="https://github.com/RobinCanovas/rcw-lobbying-finance/blob/main/requetes/q2_federations_directes_indirectes.rq">q2_federations_directes_indirectes.rq</a>, avec inférence.</p>
+              </div>
+              <div id="represente"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panneau" id="p-finance" data-panneau="finance" aria-labelledby="h-finance" hidden>
+        <header class="entete-panneau">
+          <h2 class="titre-grand" id="h-finance">Quelles organisations font partie de la finance ?</h2>
+          <p class="chapeau">Le registre ne classe pas les organisations par métier. On le déduit du code d'activité de l'INSEE, que chacune porte dans la base Sirene.</p>
+        </header>
+
+        <div class="deux-fenetres deux-fenetres-liste">
+          <section class="fenetre" aria-labelledby="t-repartition">
+            <header class="barre">
+              <h3 id="t-repartition">Par métier</h3>
+              <div class="barre-actions">
+                <button class="act" type="button" data-aide aria-expanded="false" aria-controls="a-repartition">Comment lire</button>
+                <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-repartition">Réduire</button>
+              </div>
+            </header>
+            <div class="corps" id="c-repartition">
+              <div class="aide" id="a-repartition" hidden>
+                <p>Le code d'activité (NAF) range chaque organisation dans une division. Les divisions 64, 65 et 66 forment la « section K » : activités financières et d'assurance.</p>
+                <p>Cliquez une ligne pour ne garder que ce métier dans la liste. Cliquez-la encore, ou « Toutes », pour revenir à l'ensemble.</p>
+                <p class="source">Données : requête <a href="https://github.com/RobinCanovas/rcw-lobbying-finance/blob/main/requetes/q3_organisations_finance.rq">q3_organisations_finance.rq</a>, avec inférence (les classes NAF s'emboîtent).</p>
+              </div>
+              <ul class="repartition" id="repartition"></ul>
+            </div>
+          </section>
+
+          <section class="fenetre" aria-labelledby="t-liste">
+            <header class="barre">
+              <h3 id="t-liste">Liste des organisations</h3>
+              <div class="barre-actions">
+                <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-liste">Réduire</button>
+              </div>
+            </header>
+            <div class="corps" id="c-liste">
+              <label class="recherche">
+                <span class="etiquette">Chercher par nom ou par SIREN</span>
+                <input id="recherche-k" type="search" placeholder="Par exemple : mutuelle" autocomplete="off">
+              </label>
+              <div class="etat-filtre">
+                <p class="compte" id="compte-k" role="status"></p>
+                <button class="bouton discret" id="effacer-k" type="button" hidden>Effacer les filtres</button>
+              </div>
+              <ul class="registre" id="liste-k"></ul>
+              <button class="bouton" id="suite-k" type="button" hidden>Afficher la suite</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panneau" id="p-niveaux" data-panneau="niveaux" aria-labelledby="h-niveaux" hidden>
+        <header class="entete-panneau">
+          <h2 class="titre-grand" id="h-niveaux">Décisions nationales ou locales ?</h2>
+          <p class="chapeau">Les organisations de la finance s'adressent-elles à l'État ou aux collectivités ? La réponse change selon le type de décision visé.</p>
+        </header>
+
+        <section class="fenetre" aria-labelledby="t-resultat">
+          <header class="barre">
+            <h3 id="t-resultat">Par type de décision</h3>
+            <div class="barre-actions">
+              <button class="act" type="button" data-aide aria-expanded="false" aria-controls="a-resultat">Comment lire</button>
+              <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-resultat">Réduire</button>
+            </div>
+          </header>
+          <div class="corps" id="c-resultat">
+            <div class="aide" id="a-resultat" hidden>
+              <p>Est <strong>nationale</strong> une action qui vise le Gouvernement, ses cabinets ou le Parlement ; <strong>locale</strong>, une action qui vise les collectivités.</p>
+              <p>Les actions qui visent d'autres responsables, comme les agents de l'État, ne sont pas encore classées et ne figurent dans aucune barre. Une action qui concerne plusieurs types de décisions apparaît dans chacun : n'additionnez pas les lignes.</p>
+              <p class="source">Données : requête <a href="https://github.com/RobinCanovas/rcw-lobbying-finance/blob/main/requetes/q5_nationaux_ou_locaux.rq">q5_nationaux_ou_locaux.rq</a>, avec inférence (sous-propriétés de « vise un responsable »).</p>
+            </div>
+            <p class="constat" id="constat"></p>
+            <div class="commande" role="group" aria-label="Afficher en">
+              <span class="commande-titre">Afficher en</span>
+              <button class="puce" type="button" data-mode="nombre" aria-pressed="true">Nombre d'actions</button>
+              <button class="puce" type="button" data-mode="part" aria-pressed="false">Part des actions classées</button>
+            </div>
+            <div class="legende" aria-hidden="true">
+              <span><i class="pastille pastille-nat"></i>nationales</span>
+              <span><i class="pastille pastille-loc"></i>locales</span>
+            </div>
+            <ul class="niveaux" id="niveaux"></ul>
+          </div>
+        </section>
+      </section>
+
+      <section class="panneau" id="p-taille" data-panneau="taille" aria-labelledby="h-taille" hidden>
+        <header class="entete-panneau">
+          <h2 class="titre-grand" id="h-taille">Quelles sont les plus grandes, les plus anciennes ?</h2>
+          <p class="chapeau">Cette question n'a pas encore de réponse : elle demande la taille et la date de création des organisations, que le registre ne donne pas.</p>
+        </header>
+
+        <section class="fenetre" aria-labelledby="t-avancement">
+          <header class="barre">
+            <h3 id="t-avancement">Où en est-on ?</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-avancement">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-avancement">
+            <ol class="etapes">
+              <li class="fait"><span class="statut">Fait</span><span>Le registre HATVP et la base Sirene sont chargés dans le graphe.</span></li>
+              <li class="fait"><span class="statut">Fait</span><span>Chaque organisation est rangée par code d'activité (NAF).</span></li>
+              <li class="avenir"><span class="statut">À faire</span><span>Relier les organisations à Wikidata, pour récupérer taille, date de création et logo.</span></li>
+              <li class="avenir"><span class="statut">À faire</span><span>Mesurer la part d'organisations retrouvées, puis décider ce qu'on peut classer sans tromper.</span></li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="fenetre" aria-labelledby="t-pourquoi">
+          <header class="barre">
+            <h3 id="t-pourquoi">Pourquoi attendre ?</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-pourquoi">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-pourquoi">
+            <p>Les effectifs sont rares dans Wikidata : beaucoup d'organisations n'y figurent pas, ou sans chiffre. Classer seulement celles qui y figurent donnerait une image fausse. Nous mesurons donc d'abord la part d'organisations retrouvées avant de montrer le moindre classement.</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="panneau" id="p-aide" data-panneau="aide" aria-labelledby="h-aide" hidden>
+        <header class="entete-panneau">
+          <h2 class="titre-grand" id="h-aide">Aide et limites</h2>
+          <p class="chapeau">Comment se servir du site, le sens des mots employés, ce que les données ne disent pas.</p>
+        </header>
+
+        <section class="fenetre" aria-labelledby="t-mode">
+          <header class="barre">
+            <h3 id="t-mode">Mode d'emploi</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-mode">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-mode">
+            <ul class="liste-simple">
+              <li>Chaque question a sa page, avec ses fenêtres. Le menu (en bas sur téléphone, à gauche sur ordinateur) permet d'en changer à tout moment.</li>
+              <li>Dans une fenêtre, « Comment lire » explique les chiffres et « Réduire » la replie.</li>
+              <li>Pour une organisation précise, utilisez « Changer d'organisation » ou touchez son nom dans le titre.</li>
+              <li>L'adresse de la page garde la fenêtre et l'organisation ouvertes : copiez-la pour la partager.</li>
+              <li>Au clavier : Tab pour avancer, Entrée pour ouvrir, Échap pour fermer la liste des organisations.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="fenetre" aria-labelledby="t-mots">
+          <header class="barre">
+            <h3 id="t-mots">Les mots utiles</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-mots">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-mots">
+            <dl class="mots">
+              <dt>HATVP</dt><dd>Haute Autorité pour la transparence de la vie publique. Elle tient le répertoire public des représentants d'intérêts.</dd>
+              <dt>Action</dt><dd>Une démarche déclarée auprès d'un décideur public : rencontre, courrier, note, consultation.</dd>
+              <dt>Fédération</dt><dd>Une organisation qui en regroupe d'autres, par exemple la Fédération bancaire française.</dd>
+              <dt>Déclaré, déduit</dt><dd>Déclaré : l'organisation l'a écrit dans le registre. Déduit : l'ordinateur en a conclu à partir de ce qui est déclaré.</dd>
+              <dt>SIREN</dt><dd>Numéro à neuf chiffres qui identifie une entreprise, attribué par l'INSEE.</dd>
+              <dt>NAF, section K</dt><dd>Nomenclature d'activités française. La section K regroupe les activités financières et d'assurance.</dd>
+              <dt>Instantané</dt><dd>Résultat calculé à une date donnée sur le graphe, puis enregistré. Le site ne le recalcule pas en direct.</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="fenetre" aria-labelledby="t-limites">
+          <header class="barre">
+            <h3 id="t-limites">Ce que les données ne disent pas</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-limites">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-limites">
+            <ul class="liste-simple">
+              <li>Les données sont déclaratives : elles montrent qui a déclaré quoi, pas l'influence réelle, ni la régularité des déclarations.</li>
+              <li>Les noms sont ceux du registre, sans correction : majuscules et abréviations comprises.</li>
+              <li>Seules les organisations identifiées par un SIREN figurent dans la page « Une organisation » : <span id="hors-siren"></span></li>
+              <li id="mode"></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="fenetre" aria-labelledby="t-sources">
+          <header class="barre">
+            <h3 id="t-sources">Sources et projet</h3>
+            <div class="barre-actions"><button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-sources">Réduire</button></div>
+          </header>
+          <div class="corps" id="c-sources">
+            <ul class="sources">
+              <li><a href="https://www.data.gouv.fr/datasets/repertoire-des-representants-dinterets">Répertoire des représentants d'intérêts</a>, HATVP, Licence Ouverte (Etalab)</li>
+              <li><a href="https://www.data.gouv.fr/datasets/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret">Base Sirene</a>, INSEE, Licence Ouverte 2.0</li>
+              <li><a href="https://insee.fr/fr/information/2120875">Nomenclature d'activités française (NAF rév. 2)</a>, INSEE, Licence Ouverte 2.0</li>
+            </ul>
+            <p>Projet de Représentation de Connaissances sur le Web, IUT d'Orsay, 2026-2027, par Nicolas Langlois et Robin Canovas. Le code, l'ontologie et les requêtes sont sur <a href="https://github.com/RobinCanovas/rcw-lobbying-finance">GitHub</a>, sous licence MIT.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <p class="etat-pied" data-etat></p>
+    </footer>
+  </div>
+
+  <dialog class="selecteur" id="selecteur" aria-labelledby="titre-selecteur">
+    <header class="barre">
+      <h2 id="titre-selecteur">Choisir une organisation</h2>
+      <form method="dialog" class="barre-actions"><button class="act" type="submit">Fermer</button></form>
+    </header>
+    <div class="selecteur-corps">
+      <label class="recherche">
+        <span class="etiquette">Chercher par nom ou par SIREN</span>
+        <input id="recherche-org" type="search" placeholder="Par exemple : BNP" autocomplete="off">
+      </label>
+      <p class="compte" id="compte-org" role="status"></p>
+      <ul class="choix-liste" id="liste-org"></ul>
+    </div>
+  </dialog>
+</body>
+</html>
