@@ -25,7 +25,23 @@ export function rendreAccueil({ organisations, sectionK, niveaux }) {
     ouvrir: "Parcourir la liste",
   });
 
+  const lois = niveaux.filter(([decision]) => decision.startsWith("Lois"));
+  const nat = (lois.find(([, niveau]) => niveau === "National") || [0, 0, 0])[2];
+  const loc = (lois.find(([, niveau]) => niveau === "Local") || [0, 0, 0])[2];
+  portes.push({
+    fenetre: "niveaux",
+    question: "Les décisions visées sont-elles nationales ou locales ?",
+    exemple: `Pour les lois : ${nombre.format(nat)} actions visent le national, ${nombre.format(loc)} le local.`,
+    ouvrir: "Voir les résultats",
+  });
 
+  portes.push({
+    fenetre: "taille",
+    question: "Quelles sont les plus grandes, les plus anciennes ?",
+    exemple: "Pas encore : il manque la taille et la date de création, que Wikidata doit fournir.",
+    ouvrir: "Voir où on en est",
+    bientot: true,
+  });
 
   zone.replaceChildren(...portes.map((p) => h("li", null,
     h("a", { class: p.bientot ? "porte bientot" : "porte", href: `#${p.fenetre}` },

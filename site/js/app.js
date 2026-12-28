@@ -9,6 +9,7 @@ import { rendreEtat, rendreLimites } from "./aide.js";
 import { rendreAccueil } from "./accueil.js";
 import { initialiserOrganisations } from "./organisation.js";
 import { initialiserFinance } from "./finance.js";
+import { rendreNiveaux } from "./niveaux.js";
 
 function montrerErreur(erreur) {
   console.error(erreur);
@@ -41,6 +42,7 @@ async function demarrer() {
   rendreAccueil(donnees);
   initialiserOrganisations(donnees.organisations);
   initialiserFinance(donnees.sectionK, donnees.meta);
+  rendreNiveaux(donnees.niveaux);
   demarrerRouteur();
 }
 
