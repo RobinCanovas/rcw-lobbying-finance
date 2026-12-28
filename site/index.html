@@ -26,6 +26,7 @@
       <ul class="rail-liste">
         <li class="seulement-large"><a href="#accueil" data-lien-panneau="accueil"><span class="q">Accueil</span><span class="d">Par où commencer</span></a></li>
         <li><a href="#organisation" data-lien-panneau="organisation"><span class="q">Une organisation</span><span class="d">À qui s'adresse-t-elle ? Qui la représente ?</span></a></li>
+        <li><a href="#finance" data-lien-panneau="finance"><span class="q">La finance</span><span class="d">Quelles organisations en font partie ?</span></a></li>
       </ul>
       <div class="etat seulement-large" data-etat></div>
     </nav>
@@ -148,6 +149,53 @@
         </div>
       </section>
 
+      <section class="panneau" id="p-finance" data-panneau="finance" aria-labelledby="h-finance" hidden>
+        <header class="entete-panneau">
+          <h2 class="titre-grand" id="h-finance">Quelles organisations font partie de la finance ?</h2>
+          <p class="chapeau">Le registre ne classe pas les organisations par métier. On le déduit du code d'activité de l'INSEE, que chacune porte dans la base Sirene.</p>
+        </header>
+
+        <div class="deux-fenetres deux-fenetres-liste">
+          <section class="fenetre" aria-labelledby="t-repartition">
+            <header class="barre">
+              <h3 id="t-repartition">Par métier</h3>
+              <div class="barre-actions">
+                <button class="act" type="button" data-aide aria-expanded="false" aria-controls="a-repartition">Comment lire</button>
+                <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-repartition">Réduire</button>
+              </div>
+            </header>
+            <div class="corps" id="c-repartition">
+              <div class="aide" id="a-repartition" hidden>
+                <p>Le code d'activité (NAF) range chaque organisation dans une division. Les divisions 64, 65 et 66 forment la « section K » : activités financières et d'assurance.</p>
+                <p>Cliquez une ligne pour ne garder que ce métier dans la liste. Cliquez-la encore, ou « Toutes », pour revenir à l'ensemble.</p>
+                <p class="source">Données : requête <a href="https://github.com/RobinCanovas/rcw-lobbying-finance/blob/main/requetes/q3_organisations_finance.rq">q3_organisations_finance.rq</a>, avec inférence (les classes NAF s'emboîtent).</p>
+              </div>
+              <ul class="repartition" id="repartition"></ul>
+            </div>
+          </section>
+
+          <section class="fenetre" aria-labelledby="t-liste">
+            <header class="barre">
+              <h3 id="t-liste">Liste des organisations</h3>
+              <div class="barre-actions">
+                <button class="act" type="button" data-reduire aria-expanded="true" aria-controls="c-liste">Réduire</button>
+              </div>
+            </header>
+            <div class="corps" id="c-liste">
+              <label class="recherche">
+                <span class="etiquette">Chercher par nom ou par SIREN</span>
+                <input id="recherche-k" type="search" placeholder="Par exemple : mutuelle" autocomplete="off">
+              </label>
+              <div class="etat-filtre">
+                <p class="compte" id="compte-k" role="status"></p>
+                <button class="bouton discret" id="effacer-k" type="button" hidden>Effacer les filtres</button>
+              </div>
+              <ul class="registre" id="liste-k"></ul>
+              <button class="bouton" id="suite-k" type="button" hidden>Afficher la suite</button>
+            </div>
+          </section>
+        </div>
+      </section>
 
 
 

@@ -8,6 +8,7 @@ import { brancherFenetres } from "./fenetres.js";
 import { rendreEtat, rendreLimites } from "./aide.js";
 import { rendreAccueil } from "./accueil.js";
 import { initialiserOrganisations } from "./organisation.js";
+import { initialiserFinance } from "./finance.js";
 
 function montrerErreur(erreur) {
   console.error(erreur);
@@ -39,6 +40,7 @@ async function demarrer() {
   rendreLimites(donnees.meta);
   rendreAccueil(donnees);
   initialiserOrganisations(donnees.organisations);
+  initialiserFinance(donnees.sectionK, donnees.meta);
   demarrerRouteur();
 }
 

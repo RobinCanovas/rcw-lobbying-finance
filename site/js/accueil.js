@@ -17,6 +17,13 @@ export function rendreAccueil({ organisations, sectionK, niveaux }) {
     ouvrir: "Choisir une organisation",
   });
 
+  const assurance = sectionK.filter((l) => l.division === "65").length;
+  portes.push({
+    fenetre: "finance",
+    question: "Quelles organisations font partie de la finance ?",
+    exemple: `${nombre.format(sectionK.length)} organisations, dont ${nombre.format(assurance)} dans l'assurance.`,
+    ouvrir: "Parcourir la liste",
+  });
 
 
 
